@@ -7,7 +7,7 @@ requires-python = ">=3.12,<3.13"
 # are pinned to the versions the tests run on.
 dependencies = [
     "duckdb==1.5.6",
-    "fastapi==0.162.0",
+    "fastapi==0.165.0",
     "httpx>=0.28",
     "pydantic>=2.9",
     "pyyaml>=6",
