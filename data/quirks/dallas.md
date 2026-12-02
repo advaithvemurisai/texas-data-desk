@@ -19,8 +19,9 @@ From exploration of the 2026-10-17 snapshots. Written before any eval question (
 - **Some offenses are left out of the public data** (added 2026-12-01; found while writing eval
   gold SQL, not in the original exploration). Homicides (09A) are 60–99 a year (2023: 99,
   2024: 79, 2025: 60), against DPD's own year-end counts of 246, 183 and 141, so only about 40%
-  appear. Every 13A row is `AGG ASSAULT - NFV` (non-family-violence); family-violence aggravated
-  assaults are missing. There are no sex offenses (11A–11D, 36A/36B) at all. The cause is not
+  appear. Family-violence aggravated assaults are almost entirely missing: every 13A row is
+  `AGG ASSAULT - NFV` (non-family-violence) until `AGG ASSAULT - FV` first appears on 2025-03-18,
+  and then only 12 in 2025 and 21 in 2026 (against ~1.9k NFV in 2025). There are no sex offenses (11A–11D, 36A/36B) at all. The cause is not
   documented; it looks like the city withholds sensitive cases. Dallas 09A and 13A are reported as
   published, with a caveat (DECISIONS 2026-12-01).
 - **Includes Group B and non-NIBRS rows.** 2024 offenses (rows in brackets): 71.9k Group A

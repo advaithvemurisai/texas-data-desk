@@ -49,7 +49,7 @@ Only these may be compared across cities. Each is a single NIBRS code.
   13A is likely undercounted relative to Houston. Answers comparing aggravated assault across
   cities say so.
 - Known limitation, Dallas 09A and 13A: the Dallas open data leaves out most homicides (about
-  40% of DPD's own year-end count appears) and all family-violence aggravated assaults
+  40% of DPD's own year-end count appears) and almost all family-violence aggravated assaults
   (`data/quirks/dallas.md`). Dallas numbers are reported as published, and any answer that uses
   Dallas 09A or 13A says they are an undercount and must not be read as a real gap between cities.
 
