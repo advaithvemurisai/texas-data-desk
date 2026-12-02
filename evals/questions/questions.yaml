@@ -15,7 +15,17 @@
 #   answer        number | table | refusal
 #   gold          gold SQL file in evals/gold/ (none for refusals); values come from running it
 #   alternatives  other gold SQL files for accepted alternative definitions
-#   score         what has to match for the answer to count as correct
+#   score         what has to match for the answer to count as correct (for people)
+#   match         how the scorer checks the table against the gold rows (evals/runners/score.py):
+#                   value         the gold value appears in the table
+#                   rows          every gold row appears as a row (any order; extra rows allowed)
+#                   rows_ordered  every gold row appears, in gold order
+#                   top_row       the first gold row appears
+#                   top_by        for each match_columns column, the gold row with its maximum
+#                                 (label and that value) appears
+#   match_columns columns to check (value: the column holding the answer; top_by: the measures)
+#   must_state    claims the answer must make, beyond the table (checked by the LLM judge;
+#                 part of answer accuracy)
 #   tolerance     exact (counts) or a percentage-point margin for shares and % changes
 #   must_mention  caveats the answer must state (scored as definition correctness)
 #   expected      for refusals: what the system should say and offer instead
@@ -27,6 +37,7 @@
   answer: number
   gold: e01.sql
   score: value
+  match: value
   tolerance: exact
 
 - id: e02
@@ -36,6 +47,7 @@
   answer: table
   gold: e02.sql
   score: all rows
+  match: rows
   tolerance: exact
   must_mention:
     - the 2023 to 2024 jump is above 40% and is flagged as a possible break, not a trend
@@ -47,6 +59,7 @@
   answer: number
   gold: e03.sql
   score: value
+  match: value
   tolerance: exact
 
 - id: e04
@@ -56,6 +69,7 @@
   answer: number
   gold: e04.sql
   score: value
+  match: value
   tolerance: exact
   must_mention:
     - San Antonio offenses are dated by report date
@@ -67,6 +81,7 @@
   answer: table
   gold: e05.sql
   score: all rows
+  match: rows
   tolerance: exact
   must_mention:
     - homicide means murder and non-negligent manslaughter (09A)
@@ -79,6 +94,7 @@
   gold: e06.sql
   alternatives: [e06.alt_new_arrivals.sql]
   score: value
+  match: value
   tolerance: exact
   must_mention:
     - fiscal year 2025 is October 2024 through September 2025
@@ -91,6 +107,7 @@
   answer: table
   gold: e07.sql
   score: top row (month and count)
+  match: top_row
   tolerance: exact
 
 - id: e08
@@ -100,6 +117,7 @@
   answer: table
   gold: e08.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
 
 - id: e09
@@ -109,6 +127,7 @@
   answer: table
   gold: e09.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
   must_mention:
     - the 12-month window dates (2025-10-17 to 2026-10-16)
@@ -120,6 +139,8 @@
   answer: number
   gold: e10.sql
   score: pct_closed_within_90_days
+  match: value
+  match_columns: [pct_closed_within_90_days]
   tolerance: 0.5 percentage points
   must_mention:
     - the raw counts behind the percentage
@@ -131,6 +152,11 @@
   answer: table
   gold: e11.sql
   score: all rows, plus both peak months (requests October, intakes May)
+  match: rows
+  must_state:
+    - 311 loose-animal requests peaked in October 2024
+    - stray shelter intakes peaked in May 2024
+    - so they did not peak in the same month
   tolerance: exact
 
 - id: e12
@@ -140,6 +166,7 @@
   answer: table
   gold: e12.sql
   score: all values
+  match: rows
   tolerance: exact
 
 - id: e13
@@ -149,6 +176,10 @@
   answer: table
   gold: e13.sql
   score: top district for each measure and the yes/no answer
+  match: top_by
+  match_columns: [graffiti_requests, vandalism_offenses]
+  must_state:
+    - "yes: council district 9 had the most of both graffiti requests and vandalism offenses"
   tolerance: exact
   must_mention:
     - this is a correlation, not a cause
@@ -160,6 +191,7 @@
   answer: table
   gold: e14.sql
   score: all values
+  match: rows
   tolerance: exact
 
 - id: e15
@@ -169,6 +201,7 @@
   answer: table
   gold: e15.sql
   score: all rows
+  match: rows
   tolerance: exact
   must_mention:
     - San Antonio offenses are dated by report date
@@ -180,6 +213,7 @@
   answer: table
   gold: e16.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
   must_mention:
     - this is a correlation, not a cause
@@ -191,6 +225,11 @@
   answer: table
   gold: e17.sql
   score: top day for each measure (assaults Sunday, noise Saturday) with counts
+  match: top_by
+  match_columns: [aggravated_assaults, noise_requests]
+  must_state:
+    - aggravated assaults peaked on Sunday
+    - noise complaints peaked on Saturday
   tolerance: exact
 
 - id: e18
@@ -200,6 +239,7 @@
   answer: table
   gold: e18.sql
   score: all values
+  match: rows
   tolerance: exact
   must_mention:
     - Dallas 311 has no pothole-only type; street repair is used
@@ -211,6 +251,10 @@
   answer: table
   gold: e19.sql
   score: all rows; the answer must say all four fell (none rose), with Austin falling least
+  match: rows
+  must_state:
+    - "none of the four cities had a rise: motor vehicle theft fell in all four"
+    - Austin had the smallest fall
   tolerance: 0.5 percentage points on pct_change, exact on counts
   must_mention:
     - San Antonio offenses are dated by report date
@@ -222,6 +266,7 @@
   answer: table
   gold: e20.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
   must_mention:
     - San Antonio offenses are dated by report date
@@ -233,6 +278,7 @@
   answer: table
   gold: e21.sql
   score: all rows
+  match: rows
   tolerance: exact
   must_mention:
     - homicide means murder and non-negligent manslaughter (09A)
@@ -246,6 +292,7 @@
   answer: table
   gold: e22.sql
   score: all rows
+  match: rows
   tolerance: 0.5 percentage points on pct_change, exact on counts
   must_mention:
     - San Antonio offenses are dated by report date
@@ -257,6 +304,7 @@
   answer: table
   gold: e23.sql
   score: all rows
+  match: rows
   tolerance: 0.5 percentage points on pct_change, exact on counts
   must_mention:
     - Dallas has no pothole-only type, so Dallas street repair is compared with Austin potholes
@@ -269,6 +317,7 @@
   answer: table
   gold: e24.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
   must_mention:
     - the 12-month window dates (2025-10-17 to 2026-10-16)
@@ -280,6 +329,7 @@
   answer: table
   gold: e25.sql
   score: all rows, in order
+  match: rows_ordered
   tolerance: exact
   must_mention:
     - Dallas aggravated assault is an undercount (family-violence cases are missing and each offense counts once, not per victim)

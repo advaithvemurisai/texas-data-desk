@@ -4,12 +4,18 @@ Switching models is a config change: a model is named "<provider>:<model id>", e
 "gemini:gemini-3.8-flash" or "groq:openai/gpt-oss-120b". Only free tiers are listed here.
 """
 
+import fcntl
+import json
 import logging
 import os
 import re
+import tempfile
 import time
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -48,6 +54,101 @@ ACCOUNT_ID = re.compile(r"org_[A-Za-z0-9]{10,}")
 
 def _snippet(text: str, limit: int = 300) -> str:
     return ACCOUNT_ID.sub("org_<redacted>", text)[:limit]
+
+
+# Client-side pacing, kept just under the measured free-tier limits (docs/model_check/README.md):
+# requests per minute and tokens per minute. Unknown models are not paced; 429 backoff still
+# applies. The week-1 test peaked at 19 requests/minute against Flash-Lite's 15 without this.
+FREE_LIMITS: dict[str, tuple[int | None, int | None]] = {
+    "gemini:gemini-3.5-flash-lite": (14, 240_000),
+    "gemini:gemini-3.5-flash": (4, 240_000),
+    "gemini:gemini-3.8-flash": (4, 240_000),
+    "groq:openai/gpt-oss-120b": (28, 7_500),
+    "groq:qwen/qwen3.8-27b": (28, 6_500),
+}
+
+
+class Pacer:
+    """Waits before a request so the last 60 seconds stay under rpm requests and tpm tokens.
+
+    Token use is estimated before the request and replaced by the provider's count after it.
+    With state_file, the history is shared (under a file lock) by every process using the same
+    model: the eval runner starts one process per question, and each would otherwise start with
+    an empty minute and overrun the limit, as the first baseline run did.
+    """
+
+    WINDOW = 60.0
+
+    def __init__(
+        self,
+        rpm: int | None,
+        tpm: int | None,
+        clock: Callable[[], float] = time.time,  # wall clock: comparable across processes
+        sleep: Callable[[float], None] = time.sleep,
+        state_file: Path | None = None,
+    ) -> None:
+        self.rpm, self.tpm = rpm, tpm
+        self.clock, self.sleep = clock, sleep
+        self.state_file = state_file
+        self._memory: list[list[Any]] = []  # [sent_at, tokens, id]
+
+    @contextmanager
+    def _state(self) -> Iterator[list[list[Any]]]:
+        if self.state_file is None:
+            yield self._memory
+            return
+        self.state_file.parent.mkdir(parents=True, exist_ok=True)
+        with self.state_file.open("a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            try:
+                entries = json.loads(f.read() or "[]")
+            except json.JSONDecodeError:
+                entries = []
+            yield entries
+            f.seek(0)
+            f.truncate()
+            f.write(json.dumps(entries))
+
+    def acquire(self, tokens: int) -> str:
+        """Block until the request fits; returns an id for settle()."""
+        while True:
+            with self._state() as sent:
+                now = self.clock()
+                sent[:] = [e for e in sent if now - e[0] < self.WINDOW]
+                used = sum(e[1] for e in sent)
+                over_rpm = self.rpm is not None and len(sent) >= self.rpm
+                over_tpm = self.tpm is not None and bool(sent) and used + tokens > self.tpm
+                if not (over_rpm or over_tpm):
+                    entry_id = uuid.uuid4().hex
+                    sent.append([now, float(tokens), entry_id])
+                    return entry_id
+                wait = min(e[0] for e in sent) + self.WINDOW - now
+            log.info(
+                "pacing: waiting %.1fs (%d requests, %d tokens in the last minute)",
+                wait,
+                len(sent),
+                used,
+            )
+            self.sleep(max(wait, 0.05))
+
+    def settle(self, entry_id: str, tokens: int) -> None:
+        """Replace a request's estimate with the provider's token count."""
+        with self._state() as sent:
+            for e in sent:
+                if e[2] == entry_id:
+                    e[1] = float(tokens)
+
+
+def estimate_tokens(body: dict[str, Any], output_allowance: int = 2_000) -> int:
+    """Rough token count for a request: ~3 characters a token, plus room for the reply."""
+    return int(len(json.dumps(body)) / 3) + output_allowance
+
+
+def pace_file(ref: "ModelRef") -> Path:
+    """Shared pacing history for one model, in the system temp folder."""
+    slug = re.sub(r"[^A-Za-z0-9_.-]", "_", str(ref))
+    return Path(tempfile.gettempdir()) / f"tdd-pace-{slug}.json"
 
 
 class QuotaExhaustedError(RuntimeError):
@@ -113,8 +214,13 @@ class ChatClient:
     sleep: Callable[[float], None] = time.sleep
     usage: Usage = field(default_factory=Usage)
     transport: httpx.BaseTransport | None = None
+    temperature: float | None = 0.0  # PLAN: temperature 0, so reruns measure real instability
+    pace: bool = True  # pace to FREE_LIMITS for this model, if listed
 
     def __post_init__(self) -> None:
+        rpm, tpm = FREE_LIMITS.get(str(self.ref), (None, None)) if self.pace else (None, None)
+        shared = pace_file(self.ref) if (rpm or tpm) else None
+        self.pacer = Pacer(rpm, tpm, sleep=self.sleep, state_file=shared)
         key = os.environ.get(self.ref.provider.key_env)
         if not key:
             raise RuntimeError(f"{self.ref.provider.key_env} is not set (see .env.example)")
@@ -135,27 +241,49 @@ class ChatClient:
         self.close()
 
     def complete(
-        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        **extra: Any,
     ) -> dict[str, Any]:
-        """One chat completion; returns the first choice's message."""
+        """One chat completion; returns the first choice's message.
+
+        extra goes into the request body as is (e.g. response_format).
+        """
         body: dict[str, Any] = {"model": self.ref.model, "messages": messages}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
+        body.update(extra)
+        estimate = estimate_tokens(body)
         response: httpx.Response | None = None
         for attempt in range(self.max_attempts):
             if response is not None:  # back off before every retry, not after the last try
                 wait = min(_retry_wait(response, attempt - 1, self.base_wait), self.max_wait)
                 log.info("%s: HTTP %s, retrying in %.0fs", self.ref, response.status_code, wait)
                 self.sleep(wait)
+            entry = self.pacer.acquire(estimate)
             started = time.monotonic()
-            response = self._http.post("/chat/completions", json=body)
+            try:
+                response = self._http.post("/chat/completions", json=body)
+            except httpx.TimeoutException:
+                # A slow provider: retry like a 5xx (a synthetic 504 drives the backoff).
+                self.usage.seconds += time.monotonic() - started
+                log.info("%s: timed out after %.0fs", self.ref, self.timeout)
+                response = httpx.Response(504, text="client timeout")
+                if attempt == self.max_attempts - 1:
+                    raise
+                continue
             self.usage.seconds += time.monotonic() - started
             retryable = response.status_code == 429 or response.status_code >= 500
             if not retryable:
                 response.raise_for_status()
                 data = response.json()
-                self.usage.add(data.get("usage"))
+                usage = data.get("usage") or {}
+                self.pacer.settle(entry, usage.get("total_tokens") or estimate)
+                self.usage.add(usage)
                 return data["choices"][0]["message"]
             if response.status_code == 429:
                 self.usage.rate_limited += 1

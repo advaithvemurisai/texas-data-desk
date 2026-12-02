@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 tdd-model-check = "tdd_api.model_check.cli:app"
+tdd-ask = "tdd_api.ask:app"
 
 # Vercel: the FastAPI app is apps/api/app.py (project root directory: apps/api).
 [tool.vercel]

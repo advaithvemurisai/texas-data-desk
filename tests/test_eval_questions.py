@@ -53,3 +53,10 @@ def test_answers_recorded_for_every_gold_file() -> None:
 def test_gold_answers_have_not_drifted() -> None:
     recorded = json.loads(gold.ANSWERS.read_text())["answers"]
     assert gold.run_gold(gold.gold_files(QUESTIONS)) == recorded
+
+
+def test_requirements_are_plain_strings() -> None:
+    # YAML turns "yes: ..." or "no: ..." into a mapping; the judge must get text.
+    for q in QUESTIONS:
+        for key in ("must_state", "must_mention"):
+            assert all(isinstance(x, str) for x in q.get(key, [])), (q["id"], key)

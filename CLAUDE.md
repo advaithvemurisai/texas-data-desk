@@ -67,16 +67,19 @@ Update this section as each tool lands. Run everything from the repo root.
   - Optional `SOCRATA_APP_TOKEN` in `.env` (see `.env.example`).
 - dbt: `uv run dbt build --project-dir data/dbt --profiles-dir data/dbt --target <eval|live> --vars "$(uv run tdd-ingest dbt-vars <eval|live>)"`
   - `data/snapshots.yaml` pins one raw snapshot per dataset per environment; `dbt-vars` checks each exists. The run stops if `--vars` and `--target` name different environments.
-  - Warehouses: `data/warehouse_eval.duckdb` (frozen; gold SQL only) and `data/warehouse_live.duckdb` (serving). Staging tables are `stg_<dataset_id>`, except Dallas police, which is `stg_dallas_police_offenses` (one row per offense).
+  - Warehouses: `data/warehouse_eval.duckdb` (frozen; gold SQL and eval runs only, never served) and `data/warehouse_live.duckdb` (serving). Staging tables are `stg_<dataset_id>`, except Dallas police, which is `stg_dallas_police_offenses` (one row per offense).
   - `frozen_snapshot_counts` runs on eval only and checks that staging reproduces the counts in the quirks notes.
 
 - API (`apps/api`, package `tdd_api`): model adapter `tdd_api.llm` (models named `<provider>:<model id>`; keys `GEMINI_API_KEY`, `GROQ_API_KEY` in `.env`), read-only warehouse tool `tdd_api.warehouse` (external file access locked, so SQL can't reach raw Parquet or the eval warehouse).
 - Deploy API (Vercel project `texas-data-desk-api`, run from `apps/api`, needs `vercel login`): `apps/api/scripts/stage_warehouse.sh` (exports the LIVE warehouse to `apps/api/data/warehouse/*.parquet`; never eval), then `cd apps/api && vercel deploy --prod`. Check: `curl https://texas-data-desk-api.vercel.app/api/health`. `apps/api/.vercelignore` replaces `.gitignore` for uploads; keep `.env*` in it. Agent SQL is one SELECT only (`tdd_api.warehouse.check_select_only`).
 - Week-1 model test: `uv run tdd-model-check run [<provider>:<model>…] [--only q01 …]` (live warehouse; one results JSON per model in `docs/model_check/`), `uv run tdd-model-check summary <files…>`. Its 10 questions are throwaway and must not be reused in the eval set.
 
-- Evals: questions in `evals/questions/questions.yaml` (split and tier per question), gold SQL in `evals/gold/`. `uv run python evals/runners/gold.py` runs gold SQL on the eval warehouse and writes `evals/gold/answers.json`; `--check` fails if any answer drifted (also a pytest test, skipped when the eval warehouse isn't built).
+- Evals: questions in `evals/questions/questions.yaml` (split, tier and scoring rule per question), gold SQL in `evals/gold/`. `uv run python evals/runners/gold.py` runs gold SQL on the eval warehouse and writes `evals/gold/answers.json`; `--check` fails if any answer drifted (also a pytest test, skipped when the eval warehouse isn't built).
+  - Run: `uv run python evals/runners/run_eval.py [--split dev|test] [--only e01 …] [--model <provider>:<model>]` asks each question through `python -m tdd_api.ask` on the eval warehouse and writes `evals/results/<stamp>-baseline-<model>-<split>.json` after every question; `--resume <file>` continues a run stopped by a used-up quota. Dev only while developing.
+  - Score: `uv run python evals/runners/score.py <results.json> [--no-judge]` writes `<results>.scores.json` and prints the tables. Numbers by code; `must_state`, `must_mention` and refusals by the judge (`groq:openai/gpt-oss-120b`, cached per answer).
+- Baseline agent (ablation 1): `uv run tdd-ask "<question>" [--json] [--warehouse <path>] [--model …] [--max-calls 10]`. Module `tdd_api.baseline`; per-city notes + category catalog come from `tdd_api.catalog`. The adapter paces requests to `FREE_LIMITS` in `tdd_api.llm`.
 
 Planned, not set up yet:
 
 - Frontend (`apps/web`): `pnpm install`, `pnpm dev`, `pnpm lint`, `pnpm test` (Vitest), `pnpm exec playwright test`
-- Evals: 10-question smoke test in CI; full eval only per milestone (free-tier quotas)
+- Evals in CI: 10-question smoke test; full eval only per milestone (free-tier quotas)

@@ -81,16 +81,18 @@ class Warehouse:
     def close(self) -> None:
         self._con.close()
 
-    def query(self, sql: str) -> QueryResult:
+    def query(self, sql: str, max_rows: int | None = None) -> QueryResult:
+        """Run one SELECT; at most max_rows rows come back (default: the instance's cap)."""
+        limit = self.max_rows if max_rows is None else max_rows
         check_select_only(sql)
         cur = self._con.cursor()  # DB-API cursor: stable across DuckDB versions, one per query
         try:
             cur.execute(sql)
             columns = [d[0] for d in cur.description or []]
-            rows = cur.fetchmany(self.max_rows + 1)
+            rows = cur.fetchmany(limit + 1)
         finally:
             cur.close()
-        return QueryResult(columns, rows[: self.max_rows], len(rows) > self.max_rows)
+        return QueryResult(columns, rows[:limit], len(rows) > limit)
 
     def schema_text(self) -> str:
         """Staging tables and their columns, one line per table, for the agent prompt."""
