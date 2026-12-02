@@ -1,6 +1,7 @@
 """Run eval questions through the system, from outside, and save every answer and trace.
 
     uv run python evals/runners/run_eval.py                        # baseline, dev split
+    uv run python evals/runners/run_eval.py --system multi_agent   # orchestrator + workers
     uv run python evals/runners/run_eval.py --only e01 --only e02  # a few questions
     uv run python evals/runners/run_eval.py --resume evals/results/<file>.json
 
@@ -48,12 +49,14 @@ def git_commit() -> str:
     return out.stdout.strip() + ("-dirty" if dirty else "")
 
 
-def ask(question: str, model: str, max_calls: int) -> dict[str, Any]:
+def ask(question: str, model: str, max_calls: int, system: str) -> dict[str, Any]:
     cmd = [
         sys.executable,
         "-m",
         "tdd_api.ask",
         "--json",
+        "--system",
+        system,
         "--warehouse",
         str(EVAL_WAREHOUSE),
         "--model",
@@ -82,12 +85,24 @@ def quota_stop(trace: dict[str, Any]) -> bool:
     return str(trace.get("error") or "").startswith("QuotaExhaustedError")
 
 
+INFRA_ERRORS = (
+    "QuotaExhaustedError",
+    "HTTPStatusError",
+    "ReadTimeout",
+    "ConnectError",
+    "ConnectTimeout",
+    "RemoteProtocolError",
+    "timed out",
+    "tdd_api.ask exited",
+)
+
+
 def infra_failure(trace: dict[str, Any]) -> bool:
     """No answer because of quotas, timeouts or HTTP errors, not the agent: rerun on resume.
 
-    Running out of call budget is the agent's failure and is scored, not rerun.
+    Agent failures (call budget used up, no usable contract) are scored, not rerun.
     """
-    return bool(trace.get("error")) and not trace.get("budget_exhausted")
+    return str(trace.get("error") or "").startswith(INFRA_ERRORS)
 
 
 def main() -> int:
@@ -95,6 +110,7 @@ def main() -> int:
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--only", action="append", help="question id (repeatable)")
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--system", choices=["baseline", "multi_agent"], default="baseline")
     parser.add_argument("--max-calls", type=int, default=10)
     parser.add_argument("--resume", type=Path, help="results file to continue")
     parser.add_argument("--yes", action="store_true", help="don't ask before the test split")
@@ -123,14 +139,15 @@ def main() -> int:
             print(f"--resume file is for {run['model']}, not {args.model}")
             return 1
         model = run["model"]
+        args.system = run["system"]
     else:
         model = args.model
         stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")
         slug = model.replace(":", "_").replace("/", "_")
         RESULTS.mkdir(parents=True, exist_ok=True)
-        path = RESULTS / f"{stamp}-baseline-{slug}-{args.split}.json"
+        path = RESULTS / f"{stamp}-{args.system}-{slug}-{args.split}.json"
         run = {
-            "system": "baseline",
+            "system": args.system,
             "model": model,
             "split": args.split,
             "warehouse": "eval",
@@ -147,7 +164,7 @@ def main() -> int:
 
     for q in todo:
         print(f"  {q['id']} ({q['tier']}) ...", end="", flush=True)
-        trace = ask(q["question"], model, run["max_calls"])
+        trace = ask(q["question"], model, run["max_calls"], args.system)
         run["questions"].append({"id": q["id"], "tier": q["tier"], "trace": trace})
         path.write_text(json.dumps(run, indent=2, default=str))
         answer = trace.get("answer") or {}

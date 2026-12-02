@@ -8,6 +8,7 @@ from data/registry.yaml and the warehouse the agent queries, never from eval mat
 (CLAUDE.md rule 3).
 """
 
+import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -115,12 +116,21 @@ def city_catalog(warehouse: Warehouse, root: Path, city: str) -> str:
     return f"## {city} datasets and category catalog\n\n" + "\n\n".join(sections)
 
 
-def coverage_text(warehouse: Warehouse) -> str:
-    """One line per table: city, analysis date column and its range (for the system prompt)."""
-    lines = []
+def coverage_dates(warehouse: Warehouse) -> dict[str, tuple[dt.date, dt.date]]:
+    """First and last analysis date per table."""
+    out = {}
     for spec in TABLES:
         first, last = warehouse.query(
             f"select min({spec.date_column})::date, max({spec.date_column})::date from {spec.table}"
         ).rows[0]
-        lines.append(f"- {spec.table} ({spec.city}): `{spec.date_column}` {first} to {last}")
-    return "\n".join(lines)
+        out[spec.table] = (first, last)
+    return out
+
+
+def coverage_text(warehouse: Warehouse) -> str:
+    """One line per table: city, analysis date column and its range (for the system prompt)."""
+    dates = coverage_dates(warehouse)
+    return "\n".join(
+        f"- {s.table} ({s.city}): `{s.date_column}` {dates[s.table][0]} to {dates[s.table][1]}"
+        for s in TABLES
+    )

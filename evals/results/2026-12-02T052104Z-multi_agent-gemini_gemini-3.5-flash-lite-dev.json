@@ -1,0 +1,3711 @@
+{
+  "system": "multi_agent",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "split": "dev",
+  "warehouse": "eval",
+  "max_calls": 10,
+  "run_at": "2026-12-02T052104Z",
+  "git_commit": "4033988-dirty",
+  "questions": [
+    {
+      "id": "e01",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Austin 311 received 1455 graffiti service requests in 2025 across public health, public property, and private property abatement types.",
+          "columns": [
+            "metric",
+            "value"
+          ],
+          "rows": [
+            [
+              "total_graffiti_requests",
+              "1455"
+            ]
+          ],
+          "caveats": [
+            "Austin 311 graffiti service requests include public health, public property, and private property abatement types (private property graffiti abatement types started in 2025).",
+            "Austin 311 private-property graffiti abatement types only started in 2025 per definitions.md."
+          ],
+          "sql": [
+            "SELECT total_graffiti_requests FROM t1"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "plan",
+          "caveats": [
+            "Austin 311 graffiti service requests include public health, public property, and private property abatement types (private property graffiti abatement types started in 2025)."
+          ],
+          "combine": "Sum the request counts across the matching Austin 311 graffiti request types for the year 2025 to produce a single number.",
+          "interpretation": "Count the total number of graffiti service requests received by Austin 311 in the year 2025 (from 2025-01-01 through 2025-12-31).",
+          "tasks": [
+            {
+              "table": "stg_austin_311",
+              "group_by": [],
+              "city": "austin",
+              "start": "2025-01-01",
+              "notes": "Include all matching Austin 311 graffiti request types per definitions.md.",
+              "end": "2026-01-01",
+              "output_columns": [
+                "total_graffiti_requests"
+              ],
+              "measure": "Count of service requests where service_request_type in ('Public Health - Graffiti Abatement', 'APH - Graffiti Abatement - Public Property', 'DSD - Graffiti Abatement - Private Property', 'ZZ DSD - Graffiti Abatement - Private Property')"
+            }
+          ]
+        },
+        "workers": [
+          {
+            "task": {
+              "table": "stg_austin_311",
+              "group_by": [],
+              "city": "austin",
+              "start": "2025-01-01",
+              "notes": "Include all matching Austin 311 graffiti request types per definitions.md.",
+              "end": "2026-01-01",
+              "output_columns": [
+                "total_graffiti_requests"
+              ],
+              "measure": "Count of service requests where service_request_type in ('Public Health - Graffiti Abatement', 'APH - Graffiti Abatement - Public Property', 'DSD - Graffiti Abatement - Private Property', 'ZZ DSD - Graffiti Abatement - Private Property')"
+            },
+            "sql": "SELECT \n    COUNT(*) AS total_graffiti_requests\nFROM stg_austin_311\nWHERE created_at >= '2025-01-01' \n  AND created_at < '2026-01-01'\n  AND sr_type_desc IN (\n    'Public Health - Graffiti Abatement',\n    'APH - Graffiti Abatement - Public Property',\n    'DSD - Graffiti Abatement - Private Property',\n    'ZZ DSD - Graffiti Abatement - Private Property'\n  );",
+            "columns": [
+              "total_graffiti_requests"
+            ],
+            "rows": [
+              [
+                1455
+              ]
+            ],
+            "caveats": [
+              "Austin 311 private-property graffiti abatement types only started in 2025 per definitions.md."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 14913,
+              "prompt_tokens": 14744,
+              "completion_tokens": 169,
+              "rate_limited": 0,
+              "seconds": 1.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9976,
+            "prompt_tokens": 9682,
+            "completion_tokens": 294,
+            "rate_limited": 0,
+            "seconds": 1.5,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2184,
+            "prompt_tokens": 2001,
+            "completion_tokens": 183,
+            "rate_limited": 0,
+            "seconds": 1.1,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 27073,
+        "prompt_tokens": 26427,
+        "completion_tokens": 646,
+        "rate_limited": 0,
+        "seconds": 3.6,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e04",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "There were 4,593 aggravated assaults reported in San Antonio in 2025.",
+          "columns": [
+            "aggravated_assault_count",
+            "4593"
+          ],
+          "rows": [],
+          "caveats": [
+            "San Antonio crime data is dated by Report_Date rather than occurrence date.",
+            "San Antonio publishes Group A offenses only."
+          ],
+          "sql": [
+            "SELECT aggravated_assault_count FROM t1"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "caveats": [
+            "San Antonio crime data is dated by Report_Date rather than occurrence date.",
+            "San Antonio publishes Group A offenses only."
+          ],
+          "tasks": [
+            {
+              "start": "2025-01-01",
+              "output_columns": [
+                "aggravated_assault_count"
+              ],
+              "city": "san_antonio",
+              "table": "stg_sa_offenses",
+              "measure": "Count the number of aggravated assault offenses (match on NIBRS_Code_Name = 'Aggravated Assault')",
+              "end": "2026-01-01"
+            }
+          ],
+          "status": "plan",
+          "combine": "Return the single count of aggravated assaults in San Antonio for 2025.",
+          "interpretation": "Count the number of aggravated assault offenses (NIBRS code 13A, 'Aggravated Assault') reported in San Antonio in the full year of 2025."
+        },
+        "workers": [
+          {
+            "task": {
+              "start": "2025-01-01",
+              "output_columns": [
+                "aggravated_assault_count"
+              ],
+              "city": "san_antonio",
+              "table": "stg_sa_offenses",
+              "measure": "Count the number of aggravated assault offenses (match on NIBRS_Code_Name = 'Aggravated Assault')",
+              "end": "2026-01-01"
+            },
+            "sql": "SELECT count(*) AS aggravated_assault_count FROM stg_sa_offenses WHERE nibrs_code_name = 'Aggravated Assault' AND reported_date >= '2025-01-01' AND reported_date < '2026-01-01'",
+            "columns": [
+              "aggravated_assault_count"
+            ],
+            "rows": [
+              [
+                4593
+              ]
+            ],
+            "caveats": [
+              "San Antonio crime data is dated by Report_Date rather than occurrence date.",
+              "San Antonio publishes Group A offenses only."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_offenses",
+              "calls": 1,
+              "total_tokens": 5721,
+              "prompt_tokens": 5607,
+              "completion_tokens": 114,
+              "rate_limited": 0,
+              "seconds": 1.2,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9891,
+            "prompt_tokens": 9680,
+            "completion_tokens": 211,
+            "rate_limited": 0,
+            "seconds": 1.1,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 1913,
+            "prompt_tokens": 1779,
+            "completion_tokens": 134,
+            "rate_limited": 0,
+            "seconds": 1.4,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 17525,
+        "prompt_tokens": 17066,
+        "completion_tokens": 459,
+        "rate_limited": 0,
+        "seconds": 3.6,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e05",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Austin recorded 64 homicides in 2023, 66 in 2024, and 52 in 2025.",
+          "columns": [
+            "year",
+            "homicides"
+          ],
+          "rows": [
+            [
+              "2023",
+              "64"
+            ],
+            [
+              "2024",
+              "66"
+            ],
+            [
+              "2025",
+              "52"
+            ]
+          ],
+          "caveats": [
+            "Homicide is 09A only (murder & non-negligent manslaughter); 09B (negligent manslaughter) and 09C (justifiable homicide) are excluded per definitions.",
+            "Counts are based on occurrence date."
+          ],
+          "sql": [
+            "SELECT year, homicides FROM t1 ORDER BY year"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "interpretation": "Count the number of homicide offenses (NIBRS code 09A) in Austin for each full year from 2023 through 2025 based on occurrence date.",
+          "tasks_comments": [],
+          "tasks": [
+            {
+              "city": "austin",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "output_columns": [
+                "year",
+                "homicides"
+              ],
+              "notes": "Use stg_austin_nibrs. Homicide is NIBRS code 09A, extracted from the first 3 characters of nibrs_desc. Filter occurred_date between 2023-01-01 and 2025-12-31 inclusive.",
+              "start": "2023-01-01",
+              "table": "stg_austin_nibrs",
+              "measure": "Count the number of homicide offenses (NIBRS code 09A) per year. One row = one offense."
+            }
+          ],
+          "status": "plan"
+        },
+        "workers": [
+          {
+            "task": {
+              "city": "austin",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "output_columns": [
+                "year",
+                "homicides"
+              ],
+              "notes": "Use stg_austin_nibrs. Homicide is NIBRS code 09A, extracted from the first 3 characters of nibrs_desc. Filter occurred_date between 2023-01-01 and 2025-12-31 inclusive.",
+              "start": "2023-01-01",
+              "table": "stg_austin_nibrs",
+              "measure": "Count the number of homicide offenses (NIBRS code 09A) per year. One row = one offense."
+            },
+            "sql": "SELECT \n    CAST(EXTRACT(YEAR FROM occurred_date) AS INTEGER) AS year,\n    COUNT(*) AS homicides\nFROM stg_austin_nibrs\nWHERE SUBSTR(nibrs_desc, 1, 3) = '09A'\n  AND occurred_date >= '2023-01-01'\n  AND occurred_date <= '2025-12-31'\nGROUP BY year\nORDER BY year;",
+            "columns": [
+              "year",
+              "homicides"
+            ],
+            "rows": [
+              [
+                2023,
+                64
+              ],
+              [
+                2024,
+                66
+              ],
+              [
+                2025,
+                52
+              ]
+            ],
+            "caveats": [
+              "Homicide is 09A only (murder & non-negligent manslaughter); 09B (negligent manslaughter) and 09C (justifiable homicide) are excluded per definitions."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6801,
+              "prompt_tokens": 6630,
+              "completion_tokens": 171,
+              "rate_limited": 0,
+              "seconds": 1.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9933,
+            "prompt_tokens": 9690,
+            "completion_tokens": 243,
+            "rate_limited": 0,
+            "seconds": 1.4,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2151,
+            "prompt_tokens": 1960,
+            "completion_tokens": 191,
+            "rate_limited": 0,
+            "seconds": 1.4,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 18885,
+        "prompt_tokens": 18280,
+        "completion_tokens": 605,
+        "rate_limited": 0,
+        "seconds": 3.8,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e06",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Dallas Animal Services took in 23292 dogs during fiscal year 2025.",
+          "columns": [
+            "dog_intakes_count",
+            "23292"
+          ],
+          "rows": [],
+          "caveats": [
+            "Dallas animal shelter data is fiscal-year based (starting Oct 1). Intakes include all impounds, and animals can have multiple intakes (e.g., returns via foster or treatment)."
+          ],
+          "sql": [
+            "SELECT dog_intakes_count FROM t1"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "combine": "The answer is a single number representing the sum of dog intakes in Dallas during fiscal year 2025.",
+          "caveats": [
+            "Dallas animal shelter data is fiscal-year based (starting Oct 1). 'Intakes' include all impounds, and answers should note that animals can have multiple intakes (e.g., returns via foster or treatment)."
+          ],
+          "interpretation": "Count the total number of dog intakes in the Dallas Animal Shelter dataset for fiscal year 2025 (October 1, 2024 through September 30, 2025).",
+          "status": "plan",
+          "tasks": [
+            {
+              "city": "dallas",
+              "notes": "Filter for intake_date within FY 2025 (2024-10-01 to 2025-09-30). Drop data-entry error rows with impossible future dates (e.g., 2027, 2029, 2030, 2920) as outlined in quirks.",
+              "output_columns": [
+                "dog_intakes_count"
+              ],
+              "end": "2025-10-01",
+              "table": "stg_dallas_shelter",
+              "start": "2024-10-01",
+              "measure": "Count the number of intakes where animal_type is 'DOG'."
+            }
+          ]
+        },
+        "workers": [
+          {
+            "task": {
+              "city": "dallas",
+              "notes": "Filter for intake_date within FY 2025 (2024-10-01 to 2025-09-30). Drop data-entry error rows with impossible future dates (e.g., 2027, 2029, 2030, 2920) as outlined in quirks.",
+              "output_columns": [
+                "dog_intakes_count"
+              ],
+              "end": "2025-10-01",
+              "table": "stg_dallas_shelter",
+              "start": "2024-10-01",
+              "measure": "Count the number of intakes where animal_type is 'DOG'."
+            },
+            "sql": "SELECT count(*) AS dog_intakes_count FROM stg_dallas_shelter WHERE animal_type = 'DOG' AND intake_date >= '2024-10-01' AND intake_date <= '2025-09-30' AND extract(year from intake_date) < 2026;",
+            "columns": [
+              "dog_intakes_count"
+            ],
+            "rows": [
+              [
+                23292
+              ]
+            ],
+            "caveats": [
+              "Dallas animal shelter data is fiscal-year based (starting Oct 1). Intakes include all impounds, and animals can have multiple intakes (e.g., returns via foster or treatment)."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_shelter",
+              "calls": 1,
+              "total_tokens": 7287,
+              "prompt_tokens": 7149,
+              "completion_tokens": 138,
+              "rate_limited": 0,
+              "seconds": 0.8,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9995,
+            "prompt_tokens": 9682,
+            "completion_tokens": 313,
+            "rate_limited": 0,
+            "seconds": 1.3,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2134,
+            "prompt_tokens": 1988,
+            "completion_tokens": 146,
+            "rate_limited": 0,
+            "seconds": 48.1,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 19416,
+        "prompt_tokens": 18819,
+        "completion_tokens": 597,
+        "rate_limited": 0,
+        "seconds": 50.2,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e07",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "In 2024, Austin 311 received the most loose-animal requests in May (2024-05) with 935 requests.",
+          "columns": [
+            "month",
+            "request_count"
+          ],
+          "rows": [
+            [
+              "2024-05",
+              "935"
+            ]
+          ],
+          "caveats": [
+            "Austin 311 total counts and trends can be affected by renamed and newly introduced request types over time, though the specified loose-animal types cover the concept across the series.",
+            "Occurrence dates in Austin open data may exhibit a slight spike on the 1st of the month due to default handling of unknown dates."
+          ],
+          "sql": [
+            "SELECT month, request_count FROM t1"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "interpretation": "Count Austin 311 loose-animal service requests by month for the year 2024.",
+          "status": "plan",
+          "tasks": [
+            {
+              "end": "2025-01-01",
+              "group_by": [
+                "month"
+              ],
+              "measure": "Count loose-animal service requests (Loose Dog, Loose Animal Not Dog, Animal Protection - Loose Dog, Animal Protection - Loose Animal Not Dog)",
+              "table": "stg_austin_311",
+              "output_columns": [
+                "month",
+                "request_count"
+              ],
+              "city": "austin",
+              "notes": "Use sr_created_date for date. Group by month extracted from sr_created_date.",
+              "start": "2024-01-01"
+            }
+          ],
+          "combine": "Group by month, sum the counts or count rows, order by count descending, and pick the top 1 month."
+        },
+        "workers": [
+          {
+            "task": {
+              "end": "2025-01-01",
+              "group_by": [
+                "month"
+              ],
+              "measure": "Count loose-animal service requests (Loose Dog, Loose Animal Not Dog, Animal Protection - Loose Dog, Animal Protection - Loose Animal Not Dog)",
+              "table": "stg_austin_311",
+              "output_columns": [
+                "month",
+                "request_count"
+              ],
+              "city": "austin",
+              "notes": "Use sr_created_date for date. Group by month extracted from sr_created_date.",
+              "start": "2024-01-01"
+            },
+            "sql": "SELECT \n    strftime(created_at, '%Y-%m') AS month,\n    COUNT(*) AS request_count\nFROM stg_austin_311\nWHERE created_at >= '2024-01-01' \n  AND created_at < '2025-01-01'\n  AND sr_type_desc IN (\n      'Loose Dog', \n      'Loose Animal Not Dog', \n      'Animal Protection - Loose Dog', \n      'Animal Protection - Loose Animal Not Dog'\n  )\nGROUP BY month\nORDER BY request_count DESC\nLIMIT 1;",
+            "columns": [
+              "month",
+              "request_count"
+            ],
+            "rows": [
+              [
+                "2024-05",
+                935
+              ]
+            ],
+            "caveats": [
+              "Austin 311 total counts and trends can be affected by renamed and newly introduced request types over time, though the specified loose-animal types cover the concept across the series.",
+              "Occurrence dates in Austin open data may exhibit a slight spike on the 1st of the month due to default handling of unknown dates."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 14901,
+              "prompt_tokens": 14673,
+              "completion_tokens": 228,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 2,
+            "total_tokens": 19921,
+            "prompt_tokens": 19493,
+            "completion_tokens": 428,
+            "rate_limited": 0,
+            "seconds": 3.3,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2083,
+            "prompt_tokens": 1895,
+            "completion_tokens": 188,
+            "rate_limited": 0,
+            "seconds": 1.3,
+            "error": null
+          }
+        ],
+        "calls": 5,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 36905,
+        "prompt_tokens": 36061,
+        "completion_tokens": 844,
+        "rate_limited": 0,
+        "seconds": 5.7,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e08",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "In 2025, the five Dallas council districts with the most homeless encampment 311 requests were District 2 (1,953 requests), District 6 (1,773 requests), District 14 (1,347 requests), District 13 (869 requests), and District 7 (858 requests).",
+          "columns": [
+            "council_district",
+            "request_count"
+          ],
+          "rows": [
+            [
+              "2",
+              "1953"
+            ],
+            [
+              "6",
+              "1773"
+            ],
+            [
+              "14",
+              "1347"
+            ],
+            [
+              "13",
+              "869"
+            ],
+            [
+              "7",
+              "858"
+            ]
+          ],
+          "caveats": [
+            "Dallas 311 request types use department suffixes that changed over time; homeless encampment types include Homeless Encampment - OHS, Homeless Encampment - ECR, and Homeless Encampment - EMCR per definitions.md.",
+            "Dallas 311 data covers full year 2025."
+          ],
+          "sql": [
+            "SELECT council_district, request_count FROM t1 ORDER BY request_count DESC LIMIT 5"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "plan",
+          "combine": "Select the top 5 council districts by total homeless encampment 311 requests in Dallas for 2025, ordered descending by request count.",
+          "caveats": [
+            "Dallas 311 request types use department suffixes that changed over time; homeless encampment types include Homeless Encampment - OHS, Homeless Encampment - ECR, and Homeless Encampment - EMCR per definitions.md.",
+            "Dallas 311 data covers full year 2025."
+          ],
+          "tasks": [
+            {
+              "start": "2025-01-01",
+              "measure": "Count service requests matching Homeless Encampment types (Homeless Encampment - OHS, Homeless Encampment - ECR, Homeless Encampment - EMCR)",
+              "table": "stg_dallas_311",
+              "city": "dallas",
+              "notes": "Use stg_dallas_311. Filter created_at >= 2025-01-01 and created_at < 2026-01-01. Filter service_request_type in ('Homeless Encampment - OHS', 'Homeless Encampment - ECR', 'Homeless Encampment - EMCR').",
+              "group_by": [
+                "council_district"
+              ],
+              "end": "2026-01-01",
+              "output_columns": [
+                "council_district",
+                "request_count"
+              ]
+            }
+          ],
+          "interpretation": "Count homeless encampment 311 service requests by council district in Dallas for the full year 2025 (2025-01-01 to 2026-01-01 exclusive)."
+        },
+        "workers": [
+          {
+            "task": {
+              "start": "2025-01-01",
+              "measure": "Count service requests matching Homeless Encampment types (Homeless Encampment - OHS, Homeless Encampment - ECR, Homeless Encampment - EMCR)",
+              "table": "stg_dallas_311",
+              "city": "dallas",
+              "notes": "Use stg_dallas_311. Filter created_at >= 2025-01-01 and created_at < 2026-01-01. Filter service_request_type in ('Homeless Encampment - OHS', 'Homeless Encampment - ECR', 'Homeless Encampment - EMCR').",
+              "group_by": [
+                "council_district"
+              ],
+              "end": "2026-01-01",
+              "output_columns": [
+                "council_district",
+                "request_count"
+              ]
+            },
+            "sql": "SELECT \n    council_district, \n    COUNT(*) AS request_count \nFROM stg_dallas_311 \nWHERE created_at >= '2025-01-01' \n  AND created_at < '2026-01-01' \n  AND service_request_type IN ('Homeless Encampment - OHS', 'Homeless Encampment - ECR', 'Homeless Encampment - EMCR')\n  AND council_district IS NOT NULL\nGROUP BY council_district \nORDER BY request_count DESC \nLIMIT 5;",
+            "columns": [
+              "council_district",
+              "request_count"
+            ],
+            "rows": [
+              [
+                2,
+                1953
+              ],
+              [
+                6,
+                1773
+              ],
+              [
+                14,
+                1347
+              ],
+              [
+                13,
+                869
+              ],
+              [
+                7,
+                858
+              ]
+            ],
+            "caveats": [
+              "Dallas 311 request types use department suffixes that changed over time; homeless encampment types include Homeless Encampment - OHS, Homeless Encampment - ECR, and Homeless Encampment - EMCR per definitions.md.",
+              "Dallas 311 data covers full year 2025."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_311",
+              "calls": 1,
+              "total_tokens": 15246,
+              "prompt_tokens": 15021,
+              "completion_tokens": 225,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10073,
+            "prompt_tokens": 9687,
+            "completion_tokens": 386,
+            "rate_limited": 0,
+            "seconds": 1.5,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2662,
+            "prompt_tokens": 2381,
+            "completion_tokens": 281,
+            "rate_limited": 0,
+            "seconds": 1.3,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 27981,
+        "prompt_tokens": 27089,
+        "completion_tokens": 892,
+        "rate_limited": 0,
+        "seconds": 3.9,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e09",
+      "tier": "single",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Over the last 12 months (2025-10-17 to 2026-10-16), the five most common categories of San Antonio 311 requests were Solid Waste Services (169,312 requests), Property Maintenance (142,515 requests), Animals (72,823 requests), Streets & Infrastructure (35,426 requests), and Traffic Signals and Signs (26,799 requests).",
+          "columns": [
+            "Category",
+            "request_count"
+          ],
+          "rows": [
+            [
+              "Solid Waste Services",
+              "169312"
+            ],
+            [
+              "Property Maintenance",
+              "142515"
+            ],
+            [
+              "Animals",
+              "72823"
+            ],
+            [
+              "Streets & Infrastructure",
+              "35426"
+            ],
+            [
+              "Traffic Signals and Signs",
+              "26799"
+            ]
+          ],
+          "caveats": [
+            "San Antonio 311 data covers a rolling last 12 months (2025-10-17 to 2026-10-16).",
+            "Rows opened before the report starting date are filtered out per definitions."
+          ],
+          "sql": [
+            "SELECT Category, request_count FROM t1 ORDER BY request_count DESC LIMIT 5"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "caveats": [
+            "San Antonio 311 data covers a rolling last 12 months (2025-10-17 to 2026-10-16).",
+            "Rows opened before the report starting date are filtered out per definitions."
+          ],
+          "interpretation": "Count the number of San Antonio 311 service requests by category for the last 12 months (2025-10-17 to 2026-10-16) and return the top 5 most common categories.",
+          "tasks": [
+            {
+              "group_by": [
+                "Category"
+              ],
+              "start": "2025-10-17",
+              "city": "san_antonio",
+              "output_columns": [
+                "Category",
+                "request_count"
+              ],
+              "measure": "Count service requests (one row per case ID).",
+              "table": "stg_sa_311",
+              "notes": "Filter opened_at >= '2025-10-17' and opened_at < '2026-10-17'.",
+              "end": "2026-10-17"
+            }
+          ],
+          "status": "plan",
+          "combine": "Rank by count descending, limit 5.",
+          "offer": "None."
+        },
+        "workers": [
+          {
+            "task": {
+              "group_by": [
+                "Category"
+              ],
+              "start": "2025-10-17",
+              "city": "san_antonio",
+              "output_columns": [
+                "Category",
+                "request_count"
+              ],
+              "measure": "Count service requests (one row per case ID).",
+              "table": "stg_sa_311",
+              "notes": "Filter opened_at >= '2025-10-17' and opened_at < '2026-10-17'.",
+              "end": "2026-10-17"
+            },
+            "sql": "SELECT\n  category AS Category,\n  COUNT(*) AS request_count\nFROM stg_sa_311\nWHERE opened_at >= '2025-10-17'\n  AND opened_at < '2026-10-17'\nGROUP BY category\nORDER BY request_count DESC\nLIMIT 5;",
+            "columns": [
+              "Category",
+              "request_count"
+            ],
+            "rows": [
+              [
+                "Solid Waste Services",
+                169312
+              ],
+              [
+                "Property Maintenance",
+                142515
+              ],
+              [
+                "Animals",
+                72823
+              ],
+              [
+                "Streets & Infrastructure",
+                35426
+              ],
+              [
+                "Traffic Signals and Signs",
+                26799
+              ]
+            ],
+            "caveats": [
+              "San Antonio 311 data covers a rolling last 12 months (2025-10-17 to 2026-10-16).",
+              "Rows opened before the report starting date are filtered out per definitions."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_311",
+              "calls": 1,
+              "total_tokens": 11264,
+              "prompt_tokens": 11110,
+              "completion_tokens": 154,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9976,
+            "prompt_tokens": 9687,
+            "completion_tokens": 289,
+            "rate_limited": 0,
+            "seconds": 1.5,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 2466,
+            "prompt_tokens": 2159,
+            "completion_tokens": 307,
+            "rate_limited": 0,
+            "seconds": 45.8,
+            "error": null
+          }
+        ],
+        "calls": 4,
+        "sql_calls": 2,
+        "sql_errors": 0,
+        "total_tokens": 23706,
+        "prompt_tokens": 22956,
+        "completion_tokens": 750,
+        "rate_limited": 0,
+        "seconds": 48.4,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e12",
+      "tier": "multi_dataset",
+      "trace": {
+        "answer": {
+          "status": "declined",
+          "summary": "The Dallas animal shelter dataset drops the census_tract and has no council district column, making it impossible to link shelter intakes to a specific Dallas council district. Instead: Which Dallas council district had the most loose-animal 311 requests in 2025?",
+          "columns": [],
+          "rows": [],
+          "caveats": [
+            "Dallas 311 animal loose requests include types Animal Loose - DAS and Animal Loose Cat - DAS (merged into Animal Loose).",
+            "Dallas shelter intakes include all rows where intake_date is in 2025 (fiscal year 2025 or calendar year 2025 needs clarification? The prompt says 'in 2025' - wait, let's look at the schema and definitions: stg_dallas_shelter is 'Dallas Animal Shelter Data Fiscal Year 2023 - 2026'; fiscal year 2025 runs from Oct 1 2024 to Sep 30 2025, or calendar year? Let's check definitions and standard practice).",
+            "Wait, let's examine if the data can answer this. Dallas shelter data has census_tract or address dropped in staging ('source_id, staff_id, receipt_number, additional_information and census_tract are dropped in staging'). Can we link shelter intakes to council districts? Let's check the schema for stg_dallas_shelter and stg_dallas_311."
+          ],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "offer": "Which Dallas council district had the most loose-animal 311 requests in 2025?",
+          "decline_reason": "The Dallas animal shelter dataset drops the census_tract and has no council district column, making it impossible to link shelter intakes to a specific Dallas council district.",
+          "status": "decline",
+          "caveats": [
+            "Dallas 311 animal loose requests include types Animal Loose - DAS and Animal Loose Cat - DAS (merged into Animal Loose).",
+            "Dallas shelter intakes include all rows where intake_date is in 2025 (fiscal year 2025 or calendar year 2025 needs clarification? The prompt says 'in 2025' - wait, let's look at the schema and definitions: stg_dallas_shelter is 'Dallas Animal Shelter Data Fiscal Year 2023 - 2026'; fiscal year 2025 runs from Oct 1 2024 to Sep 30 2025, or calendar year? Let's check definitions and standard practice).",
+            "Wait, let's examine if the data can answer this. Dallas shelter data has census_tract or address dropped in staging ('source_id, staff_id, receipt_number, additional_information and census_tract are dropped in staging'). Can we link shelter intakes to council districts? Let's check the schema for stg_dallas_shelter and stg_dallas_311."
+          ]
+        },
+        "workers": [],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10035,
+            "prompt_tokens": 9700,
+            "completion_tokens": 335,
+            "rate_limited": 0,
+            "seconds": 1.8,
+            "error": null
+          }
+        ],
+        "calls": 1,
+        "sql_calls": 0,
+        "sql_errors": 0,
+        "total_tokens": 10035,
+        "prompt_tokens": 9700,
+        "completion_tokens": 335,
+        "rate_limited": 0,
+        "seconds": 1.8,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e13",
+      "tier": "multi_dataset",
+      "trace": {
+        "answer": {
+          "status": "error",
+          "summary": "",
+          "columns": [],
+          "rows": [],
+          "caveats": [],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "tasks": [
+            {
+              "measure": "count of 311 service requests for graffiti concepts: Public Health - Graffiti Abatement, APH - Graffiti Abatement - Public Property, DSD - Graffiti Abatement - Private Property, ZZ DSD - Graffiti Abatement - Private Property",
+              "group_by": [
+                "council_district"
+              ],
+              "start": "2025-01-01",
+              "notes": "Filter by created_at between 2025-01-01 and 2025-12-31. Normalize council district format if necessary.",
+              "city": "austin",
+              "end": "2026-01-01",
+              "table": "stg_austin_311",
+              "output_columns": [
+                "council_district",
+                "graffiti_311_count"
+              ]
+            },
+            {
+              "notes": "Filter by occurred_date between 2025-01-01 and 2025-12-31.",
+              "start": "2025-01-01",
+              "end": "2026-01-01",
+              "city": "austin",
+              "output_columns": [
+                "council_district",
+                "vandalism_offense_count"
+              ],
+              "measure": "count of NIBRS offenses for vandalism (NIBRS code 290 Destruction/Damage/Vandalism, or check nibrs_desc starting with 290)",
+              "group_by": [
+                "council_district"
+              ],
+              "table": "stg_austin_nibrs"
+            }
+          ],
+          "interpretation": "For the full year of 2025 in Austin, count the total graffiti 311 service requests and total vandalism NIBRS offenses grouped by council district, and check whether the top district for graffiti matches the top district for vandalism.",
+          "caveats": [
+            "Austin 311 graffiti includes public health, public property, and private property graffiti abatement request types (starting 2025).",
+            "Austin NIBRS offenses are counted by occurrence date.",
+            "Graffiti 311 requests and vandalism NIBRS offenses are measured independently and correlation does not imply causation."
+          ],
+          "status": "plan",
+          "combine": "Join the Austin 311 graffiti requests and Austin NIBRS vandalism offenses tables on council district for the full year of 2025, aggregate the counts for each, and determine if the council district with the highest graffiti 311 count is the same as the one with the highest vandalism offense count."
+        },
+        "workers": [
+          {
+            "task": {
+              "measure": "count of 311 service requests for graffiti concepts: Public Health - Graffiti Abatement, APH - Graffiti Abatement - Public Property, DSD - Graffiti Abatement - Private Property, ZZ DSD - Graffiti Abatement - Private Property",
+              "group_by": [
+                "council_district"
+              ],
+              "start": "2025-01-01",
+              "notes": "Filter by created_at between 2025-01-01 and 2025-12-31. Normalize council district format if necessary.",
+              "city": "austin",
+              "end": "2026-01-01",
+              "table": "stg_austin_311",
+              "output_columns": [
+                "council_district",
+                "graffiti_311_count"
+              ]
+            },
+            "sql": "SELECT council_district, COUNT(*) AS graffiti_311_count FROM stg_austin_311 WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' AND sr_type_desc IN ('Public Health - Graffiti Abatement', 'APH - Graffiti Abatement - Public Property', 'DSD - Graffiti Abatement - Private Property', 'ZZ DSD - Graffiti Abatement - Private Property') GROUP BY council_district ORDER BY graffiti_311_count DESC;",
+            "columns": [
+              "council_district",
+              "graffiti_311_count"
+            ],
+            "rows": [
+              [
+                9,
+                340
+              ],
+              [
+                7,
+                243
+              ],
+              [
+                3,
+                178
+              ],
+              [
+                4,
+                156
+              ],
+              [
+                1,
+                126
+              ],
+              [
+                5,
+                99
+              ],
+              [
+                2,
+                86
+              ],
+              [
+                8,
+                85
+              ],
+              [
+                10,
+                80
+              ],
+              [
+                6,
+                50
+              ],
+              [
+                null,
+                12
+              ]
+            ],
+            "caveats": [
+              "Austin 311 graffiti includes public health, public property, and private property graffiti abatement request types (starting 2025).",
+              "Austin NIBRS offenses are counted by occurrence date.",
+              "Graffiti 311 requests and vandalism NIBRS offenses are measured independently and correlation does not imply causation."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 15041,
+              "prompt_tokens": 14829,
+              "completion_tokens": 212,
+              "rate_limited": 0,
+              "seconds": 1.2,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "notes": "Filter by occurred_date between 2025-01-01 and 2025-12-31.",
+              "start": "2025-01-01",
+              "end": "2026-01-01",
+              "city": "austin",
+              "output_columns": [
+                "council_district",
+                "vandalism_offense_count"
+              ],
+              "measure": "count of NIBRS offenses for vandalism (NIBRS code 290 Destruction/Damage/Vandalism, or check nibrs_desc starting with 290)",
+              "group_by": [
+                "council_district"
+              ],
+              "table": "stg_austin_nibrs"
+            },
+            "sql": "SELECT council_district, COUNT(*) AS vandalism_offense_count FROM stg_austin_nibrs WHERE occurred_date >= '2025-01-01' AND occurred_date <= '2025-12-31' AND nibrs_code = '290' GROUP BY council_district ORDER BY vandalism_offense_count DESC;",
+            "columns": [
+              "council_district",
+              "vandalism_offense_count"
+            ],
+            "rows": [
+              [
+                9,
+                986
+              ],
+              [
+                3,
+                940
+              ],
+              [
+                4,
+                778
+              ],
+              [
+                2,
+                607
+              ],
+              [
+                7,
+                582
+              ],
+              [
+                1,
+                572
+              ],
+              [
+                5,
+                439
+              ],
+              [
+                10,
+                350
+              ],
+              [
+                6,
+                304
+              ],
+              [
+                8,
+                227
+              ],
+              [
+                null,
+                33
+              ]
+            ],
+            "caveats": [
+              "Austin NIBRS offenses are counted by occurrence date.",
+              "Filter by occurred_date between 2025-01-01 and 2025-12-31."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6855,
+              "prompt_tokens": 6705,
+              "completion_tokens": 150,
+              "rate_limited": 0,
+              "seconds": 1.3,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10251,
+            "prompt_tokens": 9694,
+            "completion_tokens": 557,
+            "rate_limited": 0,
+            "seconds": 2.0,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 3,
+            "total_tokens": 5942,
+            "prompt_tokens": 5540,
+            "completion_tokens": 402,
+            "rate_limited": 0,
+            "seconds": 2.6,
+            "error": null
+          }
+        ],
+        "calls": 6,
+        "sql_calls": 5,
+        "sql_errors": 1,
+        "total_tokens": 38089,
+        "prompt_tokens": 36768,
+        "completion_tokens": 1321,
+        "rate_limited": 0,
+        "seconds": 5.9,
+        "budget_exhausted": true,
+        "error": "ValueError: composer used 3 turns without final_answer"
+      }
+    },
+    {
+      "id": "e14",
+      "tier": "multi_dataset",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "In 2025, ZIP code 78741 had the most motor vehicle thefts in Austin with 411 occurrences, alongside 11,118 311 service requests.",
+          "columns": [
+            "ZIP Code",
+            "Motor Vehicle Thefts",
+            "311 Requests"
+          ],
+          "rows": [
+            [
+              "78741",
+              "411",
+              "11118"
+            ]
+          ],
+          "caveats": [
+            "Austin NIBRS occurrence dates may spike slightly on the 1st of the month if day was unknown.",
+            "Austin 311 locations use sr_location_city, which can include varying city names or nulls; city-wide or ZIP queries include all valid ZIPs."
+          ],
+          "sql": [
+            "SELECT t1.zip_code AS \"ZIP Code\", t1.mvt_count AS \"Motor Vehicle Thefts\", t2.sr_count AS \"311 Requests\" FROM t1 JOIN t2 ON t1.zip_code = t2.zip_code"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "plan",
+          "caveats": [
+            "Austin NIBRS occurrence dates may spike slightly on the 1st of the month if day was unknown.",
+            "Austin 311 locations use sr_location_city, which can include varying city names or nulls; city-wide or ZIP queries include all valid ZIPs."
+          ],
+          "tasks": [
+            {
+              "city": "austin",
+              "end": "2026-01-01",
+              "group_by": [
+                "zip_code"
+              ],
+              "measure": "Count of motor vehicle thefts (NIBRS code 240) where occurred_date is in 2025",
+              "output_columns": [
+                "zip_code",
+                "mvt_count"
+              ],
+              "start": "2025-01-01",
+              "notes": "Filter nibrs description starting with '240' and occurred_date between 2025-01-01 and 2025-12-31. Group by zip_code.",
+              "table": "stg_austin_nibrs"
+            },
+            {
+              "city": "austin",
+              "measure": "Count of 311 service requests where created_at is in 2025",
+              "notes": "Filter created_at between 2025-01-01 and 2025-12-31. Group by zip_code.",
+              "table": "stg_austin_311",
+              "group_by": [
+                "zip_code"
+              ],
+              "end": "2026-01-01",
+              "start": "2025-01-01",
+              "output_columns": [
+                "zip_code",
+                "sr_count"
+              ]
+            }
+          ],
+          "combine": "Join the Austin NIBRS motor vehicle thefts by ZIP code with the Austin 311 request count by ZIP code for the top ZIP code by motor vehicle thefts in 2025. Return a single row with the ZIP code, motor vehicle theft count, and 311 request count.",
+          "interpretation": "Count motor vehicle thefts (NIBRS code 240) and 311 service requests by ZIP code in Austin for the full year 2025, and find the ZIP code with the most motor vehicle thefts."
+        },
+        "workers": [
+          {
+            "task": {
+              "city": "austin",
+              "end": "2026-01-01",
+              "group_by": [
+                "zip_code"
+              ],
+              "measure": "Count of motor vehicle thefts (NIBRS code 240) where occurred_date is in 2025",
+              "output_columns": [
+                "zip_code",
+                "mvt_count"
+              ],
+              "start": "2025-01-01",
+              "notes": "Filter nibrs description starting with '240' and occurred_date between 2025-01-01 and 2025-12-31. Group by zip_code.",
+              "table": "stg_austin_nibrs"
+            },
+            "sql": "SELECT zip_code, COUNT(*) AS mvt_count FROM stg_austin_nibrs WHERE nibrs_desc LIKE '240%' AND occurred_date >= '2025-01-01' AND occurred_date < '2026-01-01' GROUP BY zip_code ORDER BY mvt_count DESC LIMIT 1",
+            "columns": [
+              "zip_code",
+              "mvt_count"
+            ],
+            "rows": [
+              [
+                "78741",
+                411
+              ]
+            ],
+            "caveats": [
+              "Austin NIBRS occurrence dates may spike slightly on the 1st of the month if day was unknown.",
+              "Austin 311 locations use sr_location_city, which can include varying city names or nulls; city-wide or ZIP queries include all valid ZIPs."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6864,
+              "prompt_tokens": 6700,
+              "completion_tokens": 164,
+              "rate_limited": 0,
+              "seconds": 0.9,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "city": "austin",
+              "measure": "Count of 311 service requests where created_at is in 2025",
+              "notes": "Filter created_at between 2025-01-01 and 2025-12-31. Group by zip_code.",
+              "table": "stg_austin_311",
+              "group_by": [
+                "zip_code"
+              ],
+              "end": "2026-01-01",
+              "start": "2025-01-01",
+              "output_columns": [
+                "zip_code",
+                "sr_count"
+              ]
+            },
+            "sql": "WITH mvt AS (\n    SELECT \n        zip_code,\n        COUNT(*) AS mvt_count\n    FROM stg_austin_nibrs\n    WHERE EXTRACT(YEAR FROM occurred_date) = 2025\n      AND SUBSTR(nibrs_desc, 1, 3) = '240'\n      AND zip_code IS NOT NULL\n    GROUP BY zip_code\n),\ntop_zip AS (\n    SELECT zip_code\n    FROM mvt\n    ORDER BY mvt_count DESC, zip_code ASC\n    LIMIT 1\n),\nsr_counts AS (\n    SELECT \n        zip_code,\n        COUNT(*) AS sr_count\n    FROM stg_austin_311\n    WHERE created_at >= TIMESTAMP '2025-01-01 00:00:00'\n      AND created_at < TIMESTAMP '2026-01-01 00:00:00'\n    GROUP BY zip_code\n)\nSELECT \n    t.zip_code,\n    s.sr_count\nFROM top_zip t\nJOIN sr_counts s ON t.zip_code = s.zip_code\n",
+            "columns": [
+              "zip_code",
+              "sr_count"
+            ],
+            "rows": [
+              [
+                "78741",
+                11118
+              ]
+            ],
+            "caveats": [
+              "Austin NIBRS occurrence dates may spike slightly on the 1st of the month if day was unknown.",
+              "Austin 311 locations use sr_location_city, which can include varying city names or nulls; city-wide or ZIP queries include all valid ZIPs."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 15147,
+              "prompt_tokens": 14786,
+              "completion_tokens": 361,
+              "rate_limited": 0,
+              "seconds": 1.3,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10206,
+            "prompt_tokens": 9699,
+            "completion_tokens": 507,
+            "rate_limited": 0,
+            "seconds": 2.5,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 3233,
+            "prompt_tokens": 2917,
+            "completion_tokens": 316,
+            "rate_limited": 0,
+            "seconds": 1.7,
+            "error": null
+          }
+        ],
+        "calls": 5,
+        "sql_calls": 3,
+        "sql_errors": 0,
+        "total_tokens": 35450,
+        "prompt_tokens": 34102,
+        "completion_tokens": 1348,
+        "rate_limited": 0,
+        "seconds": 5.6,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e17",
+      "tier": "multi_dataset",
+      "trace": {
+        "answer": {
+          "status": "error",
+          "summary": "",
+          "columns": [],
+          "rows": [],
+          "caveats": [],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "tasks": [
+            {
+              "end": "2025-01-01",
+              "start": "2024-01-01",
+              "output_columns": [
+                "day_of_week",
+                "assault_count"
+              ],
+              "measure": "Count total aggravated assaults (NIBRS code 13A) where occurred_date is in 2024.",
+              "city": "austin",
+              "notes": "Aggravated assault is NIBRS 13A (first 3 chars of nibrs_desc = '13A'). Group by day of week derived from occurred_date.",
+              "group_by": [
+                "day_of_week"
+              ],
+              "table": "stg_austin_nibrs"
+            },
+            {
+              "table": "stg_austin_311",
+              "group_by": [
+                "day_of_week"
+              ],
+              "notes": "Use noise request types: APD - Non Emergency Noise/Alarm, Loud Commercial Music, Zz_Loud Commercial Music, DSD - Outdoor Commercial Venue Music Complaint. Group by day of week derived from created_at.",
+              "measure": "Count total 311 noise complaints where created_at is in 2024.",
+              "output_columns": [
+                "day_of_week",
+                "noise_count"
+              ],
+              "city": "austin",
+              "start": "2024-01-01",
+              "end": "2025-01-01"
+            }
+          ],
+          "status": "plan",
+          "interpretation": "Count the total number of aggravated assaults by day of the week and total 311 noise complaints by day of the week in Austin for the full year 2024.",
+          "caveats": [
+            "Austin NIBRS occurrence dates spike on the 1st of the month because unknown days default to the 1st; day-of-the-week analysis is subject to this reporting artifact.",
+            "Austin 311 noise complaints include types APD - Non Emergency Noise/Alarm, Loud Commercial Music, Zz_Loud Commercial Music, and DSD - Outdoor Commercial Venue Music Complaint."
+          ],
+          "combine": "Return the day of the week with the maximum aggravated assaults and the day of the week with the maximum noise complaints for Austin in 2024 as two independent answers."
+        },
+        "workers": [
+          {
+            "task": {
+              "end": "2025-01-01",
+              "start": "2024-01-01",
+              "output_columns": [
+                "day_of_week",
+                "assault_count"
+              ],
+              "measure": "Count total aggravated assaults (NIBRS code 13A) where occurred_date is in 2024.",
+              "city": "austin",
+              "notes": "Aggravated assault is NIBRS 13A (first 3 chars of nibrs_desc = '13A'). Group by day of week derived from occurred_date.",
+              "group_by": [
+                "day_of_week"
+              ],
+              "table": "stg_austin_nibrs"
+            },
+            "sql": "SELECT \n    occurred_day_of_week AS day_of_week,\n    COUNT(*) AS assault_count\nFROM stg_austin_nibrs\nWHERE SUBSTRING(nibrs_desc, 1, 3) = '13A'\n  AND occurred_date >= '2024-01-01'\n  AND occurred_date < '2025-01-01'\nGROUP BY occurred_day_of_week\nORDER BY assault_count DESC;",
+            "columns": [
+              "day_of_week",
+              "assault_count"
+            ],
+            "rows": [
+              [
+                "Sun",
+                584
+              ],
+              [
+                "Sat",
+                536
+              ],
+              [
+                "Fri",
+                432
+              ],
+              [
+                "Mon",
+                411
+              ],
+              [
+                "Tue",
+                375
+              ],
+              [
+                "Thu",
+                374
+              ],
+              [
+                "Wed",
+                325
+              ]
+            ],
+            "caveats": [
+              "Austin NIBRS occurrence dates spike on the 1st of the month because unknown days default to the 1st; day-of-the-week analysis is subject to this reporting artifact.",
+              "Austin 311 noise complaints include types APD - Non Emergency Noise/Alarm, Loud Commercial Music, Zz_Loud Commercial Music, and DSD - Outdoor Commercial Venue Music Complaint."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6932,
+              "prompt_tokens": 6711,
+              "completion_tokens": 221,
+              "rate_limited": 0,
+              "seconds": 43.9,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "table": "stg_austin_311",
+              "group_by": [
+                "day_of_week"
+              ],
+              "notes": "Use noise request types: APD - Non Emergency Noise/Alarm, Loud Commercial Music, Zz_Loud Commercial Music, DSD - Outdoor Commercial Venue Music Complaint. Group by day of week derived from created_at.",
+              "measure": "Count total 311 noise complaints where created_at is in 2024.",
+              "output_columns": [
+                "day_of_week",
+                "noise_count"
+              ],
+              "city": "austin",
+              "start": "2024-01-01",
+              "end": "2025-01-01"
+            },
+            "sql": "SELECT \n    DAYNAME(created_at) AS day_of_week,\n    COUNT(*) AS noise_count\nFROM stg_austin_311\nWHERE created_at >= '2024-01-01' \n  AND created_at < '2025-01-01'\n  AND sr_type_desc IN (\n      'APD - Non Emergency Noise/Alarm',\n      'Loud Commercial Music',\n      'Zz_Loud Commercial Music',\n      'DSD - Outdoor Commercial Venue Music Complaint'\n  )\nGROUP BY DAYNAME(created_at), EXTRACT(ISODOW FROM created_at)\nORDER BY EXTRACT(ISODOW FROM created_at);",
+            "columns": [
+              "day_of_week",
+              "noise_count"
+            ],
+            "rows": [
+              [
+                "Monday",
+                2970
+              ],
+              [
+                "Tuesday",
+                3112
+              ],
+              [
+                "Wednesday",
+                3083
+              ],
+              [
+                "Thursday",
+                3278
+              ],
+              [
+                "Friday",
+                4278
+              ],
+              [
+                "Saturday",
+                7230
+              ],
+              [
+                "Sunday",
+                6641
+              ]
+            ],
+            "caveats": [
+              "Austin NIBRS occurrence dates spike on the 1st of the month because unknown days default to the 1st; day-of-the-week analysis is subject to this reporting artifact.",
+              "Austin 311 noise complaints include types APD - Non Emergency Noise/Alarm, Loud Commercial Music, Zz_Loud Commercial Music, and DSD - Outdoor Commercial Venue Music Complaint."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 15085,
+              "prompt_tokens": 14816,
+              "completion_tokens": 269,
+              "rate_limited": 0,
+              "seconds": 45.6,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10207,
+            "prompt_tokens": 9702,
+            "completion_tokens": 505,
+            "rate_limited": 0,
+            "seconds": 1.8,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 3,
+            "total_tokens": 5311,
+            "prompt_tokens": 5041,
+            "completion_tokens": 270,
+            "rate_limited": 0,
+            "seconds": 4.2,
+            "error": null
+          }
+        ],
+        "calls": 6,
+        "sql_calls": 5,
+        "sql_errors": 1,
+        "total_tokens": 37535,
+        "prompt_tokens": 36270,
+        "completion_tokens": 1265,
+        "rate_limited": 0,
+        "seconds": 51.6,
+        "budget_exhausted": true,
+        "error": "ValueError: composer used 3 turns without final_answer"
+      }
+    },
+    {
+      "id": "e18",
+      "tier": "multi_dataset",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "From 2023 to 2025, Dallas burglary offenses decreased by 11.0% (from 5,894 to 5,243), while 311 street repair requests increased by 34.3% (from 8,289 to 11,136).",
+          "columns": [
+            "Metric",
+            "2023 Count",
+            "2025 Count",
+            "Absolute Change",
+            "Percent Change"
+          ],
+          "rows": [
+            [
+              "Burglary Offenses",
+              "5894",
+              "5243",
+              "-651",
+              "-11.0"
+            ],
+            [
+              "311 Street Repair Requests",
+              "8289",
+              "11136",
+              "2847",
+              "34.3"
+            ]
+          ],
+          "caveats": [
+            "Dallas burglary (NIBRS code 220) is published as reported; NIBRS offense unit is used.",
+            "Dallas 311 street repair uses the combined routine and hazardous street repair request types across PBW and TPW (Department suffixes changed in 2024; never filter by department).",
+            "Dallas 311 total volume/trends are comparable 2021-2026."
+          ],
+          "sql": [
+            "WITH b AS (\n  SELECT year, burglary_count FROM t1 WHERE year IN (2023, 2025)\n),\ns AS (\n  SELECT year, street_repair_count FROM t2 WHERE year IN (2023, 2025)\n),\ncombined AS (\n  SELECT \n    2023 as yr,\n    (SELECT burglary_count FROM b WHERE year=2023) as b_2023,\n    (SELECT burglary_count FROM b WHERE year=2025) as b_2025,\n    (SELECT street_repair_count FROM s WHERE year=2023) as s_2023,\n    (SELECT street_repair_count FROM s WHERE year=2025) as s_2025\n)\nSELECT \n  'Burglary Offenses' as metric,\n  b_2023 as count_2023,\n  b_2025 as count_2025,\n  b_2025 - b_2023 as absolute_change,\n  round(100.0 * (b_2025 - b_2023) / b_2023, 1) as percent_change\nFROM combined\nUNION ALL\nSELECT \n  '311 Street Repair Requests' as metric,\n  s_2023 as count_2023,\n  s_2025 as count_2025,\n  s_2025 - s_2023 as absolute_change,\n  round(100.0 * (s_2025 - s_2023) / s_2023, 1) as percent_change\nFROM combined"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "plan",
+          "combine": "Compare the counts and percentage changes for Dallas burglary offenses and Dallas 311 street repair requests between full calendar years 2023 and 2025 in a side-by-side table or summary.",
+          "tasks": [
+            {
+              "city": "dallas",
+              "output_columns": [
+                "year",
+                "burglary_count"
+              ],
+              "start": "2023-01-01",
+              "measure": "Count distinct burglary offenses (NIBRS code 220) per year.",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_dallas_police_offenses",
+              "notes": "Filter nibrs_code = '220' and nibrs_group = 'A'. Extract year from occurred_date. Dedupe on (incidentnum, nibrs_code)."
+            },
+            {
+              "measure": "Count 311 street repair requests per year.",
+              "output_columns": [
+                "year",
+                "street_repair_count"
+              ],
+              "group_by": [
+                "year"
+              ],
+              "end": "2026-01-01",
+              "start": "2023-01-01",
+              "city": "dallas",
+              "notes": "Filter service_request_type in ('Street Repair - Routine - PBW', 'Street Repair - Routine - TPW', 'Alley/Sidewalk/Street Repair - Hazardous - PBW', 'Alley/Sidewalk/Street Repair - Hazardous - TPW'). Extract year from created_at.",
+              "table": "stg_dallas_311"
+            }
+          ],
+          "interpretation": "Count Dallas burglary offenses and Dallas 311 street repair requests for the full calendar years 2023 and 2025.",
+          "caveats": [
+            "Dallas burglary (NIBRS code 220) is published as reported; NIBRS offense unit is used.",
+            "Dallas 311 street repair uses the combined routine and hazardous street repair request types across PBW and TPW (Department suffixes changed in 2024; never filter by department).",
+            "Dallas 311 total volume/trends are comparable 2021-2026."
+          ]
+        },
+        "workers": [
+          {
+            "task": {
+              "city": "dallas",
+              "output_columns": [
+                "year",
+                "burglary_count"
+              ],
+              "start": "2023-01-01",
+              "measure": "Count distinct burglary offenses (NIBRS code 220) per year.",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_dallas_police_offenses",
+              "notes": "Filter nibrs_code = '220' and nibrs_group = 'A'. Extract year from occurred_date. Dedupe on (incidentnum, nibrs_code)."
+            },
+            "sql": "SELECT \n    CAST(EXTRACT(YEAR FROM occurred_date) AS INTEGER) AS year,\n    COUNT(DISTINCT (incidentnum, nibrs_code)) AS burglary_count\nFROM stg_dallas_police_offenses\nWHERE nibrs_code = '220'\n  AND nibrs_group = 'A'\n  AND occurred_date >= '2023-01-01'\n  AND occurred_date < '2026-01-01'\nGROUP BY 1\nORDER BY 1",
+            "columns": [
+              "year",
+              "burglary_count"
+            ],
+            "rows": [
+              [
+                2023,
+                5894
+              ],
+              [
+                2024,
+                5727
+              ],
+              [
+                2025,
+                5243
+              ]
+            ],
+            "caveats": [
+              "Dallas burglary (NIBRS code 220) is published as reported; NIBRS offense unit is used.",
+              "Dallas 311 street repair uses the combined routine and hazardous street repair request types across PBW and TPW (Department suffixes changed in 2024; never filter by department).",
+              "Dallas 311 total volume/trends are comparable 2021-2026."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_police_offenses",
+              "calls": 1,
+              "total_tokens": 7371,
+              "prompt_tokens": 7132,
+              "completion_tokens": 239,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "measure": "Count 311 street repair requests per year.",
+              "output_columns": [
+                "year",
+                "street_repair_count"
+              ],
+              "group_by": [
+                "year"
+              ],
+              "end": "2026-01-01",
+              "start": "2023-01-01",
+              "city": "dallas",
+              "notes": "Filter service_request_type in ('Street Repair - Routine - PBW', 'Street Repair - Routine - TPW', 'Alley/Sidewalk/Street Repair - Hazardous - PBW', 'Alley/Sidewalk/Street Repair - Hazardous - TPW'). Extract year from created_at.",
+              "table": "stg_dallas_311"
+            },
+            "sql": "SELECT \n    EXTRACT(YEAR FROM created_at) AS year,\n    COUNT(*) AS street_repair_count\nFROM stg_dallas_311\nWHERE service_request_type IN (\n    'Street Repair - Routine - PBW',\n    'Street Repair - Routine - TPW',\n    'Alley/Sidewalk/Street Repair - Hazardous - PBW',\n    'Alley/Sidewalk/Street Repair - Hazardous - TPW'\n)\n  AND created_at >= '2023-01-01'\n  AND created_at < '2026-01-01'\n  AND EXTRACT(YEAR FROM created_at) IN (2023, 2025)\nGROUP BY 1\nORDER BY 1;\n",
+            "columns": [
+              "year",
+              "street_repair_count"
+            ],
+            "rows": [
+              [
+                2023,
+                8289
+              ],
+              [
+                2025,
+                11136
+              ]
+            ],
+            "caveats": [
+              "Dallas 311 street repair uses combined routine and hazardous street repair request types across PBW and TPW (department suffixes changed in 2024; never filter by department).",
+              "Full calendar years 2023 and 2025 are evaluated."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_311",
+              "calls": 1,
+              "total_tokens": 15243,
+              "prompt_tokens": 14985,
+              "completion_tokens": 258,
+              "rate_limited": 0,
+              "seconds": 1.6,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10196,
+            "prompt_tokens": 9691,
+            "completion_tokens": 505,
+            "rate_limited": 0,
+            "seconds": 1.9,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 4499,
+            "prompt_tokens": 3382,
+            "completion_tokens": 1117,
+            "rate_limited": 0,
+            "seconds": 2.8,
+            "error": null
+          }
+        ],
+        "calls": 5,
+        "sql_calls": 3,
+        "sql_errors": 0,
+        "total_tokens": 37309,
+        "prompt_tokens": 35190,
+        "completion_tokens": 2119,
+        "rate_limited": 0,
+        "seconds": 6.3,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e19",
+      "tier": "cross_city",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "None of the four cities experienced a rise in motor vehicle theft from 2023 to 2025; all four cities saw decreases in motor vehicle theft counts. Austin had the smallest decrease (-2,545 or -36.9%), while San Antonio had the largest absolute decrease (-9,613 or -49.4%).",
+          "columns": [
+            "city",
+            "2023",
+            "2025",
+            "change",
+            "pct_change"
+          ],
+          "rows": [
+            [
+              "Austin",
+              "6889",
+              "4344",
+              "-2545",
+              "-36.9"
+            ],
+            [
+              "Dallas",
+              "17825",
+              "10810",
+              "-7015",
+              "-39.4"
+            ],
+            [
+              "Houston",
+              "20611",
+              "12902",
+              "-7709",
+              "-37.4"
+            ],
+            [
+              "San Antonio",
+              "19456",
+              "9843",
+              "-9613",
+              "-49.4"
+            ]
+          ],
+          "caveats": [
+            "San Antonio offense data uses Report_Date (report date) rather than occurrence date because San Antonio does not publish occurrence dates.",
+            "Dallas motor vehicle theft counts use distinct (incidentnum, nibrs_code) per NIBRS definitions.",
+            "Austin motor vehicle theft counts use offenseid on occurred_date matching NIBRS code 240.",
+            "Houston motor vehicle theft counts sum Offense Count on occurred_date matching NIBRS class 240."
+          ],
+          "sql": [
+            "with combined as (\n  select 'Dallas' as city, \n         max(case when year = 2023 then mvt_count end) as c2023,\n         max(case when year = 2025 then mvt_count end) as c2025\n  from t1\n  union all\n  select 'Austin' as city, \n         max(case when year = 2023 then mvt_count end) as c2023,\n         max(case when year = 2025 then mvt_count end) as c2025\n  from t2\n  union all\n  select 'San Antonio' as city, \n         max(case when year = 2023 then mvt_count end) as c2023,\n         max(case when year = 2025 then mvt_count end) as c2025\n  from t3\n  union all\n  select 'Houston' as city, \n         max(case when year = 2023 then mvt_count end) as c2023,\n         max(case when year = 2025 then mvt_count end) as c2025\n  from t4\n)\nselect city, \n       c2023, \n       c2025, \n       (c2025 - c2023) as change, \n       round(100.0 * (c2025 - c2023) / c2023, 1) as pct_change\nfrom combined\norder by change desc;"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "caveats": [
+            "San Antonio offense data uses Report_Date (report date) rather than occurrence date because San Antonio does not publish occurrence dates.",
+            "Dallas motor vehicle theft counts use distinct (incidentnum, nibrs_code) per NIBRS definitions.",
+            "Austin motor vehicle theft counts use offenseid on occurred_date matching NIBRS code 240.",
+            "Houston motor vehicle theft counts sum Offense Count on occurred_date matching NIBRS class 240."
+          ],
+          "status": "plan",
+          "interpretation": "Count the total motor vehicle thefts (NIBRS code 240) for each of the four cities (Dallas, Austin, San Antonio, Houston) for the full calendar years 2023 and 2025, and determine which city had the largest rise.",
+          "tasks": [
+            {
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "notes": "Group by year extracted from occurred_date (2023 and 2025).",
+              "start": "2023-01-01",
+              "measure": "Count distinct (incidentnum, nibrs_code) where nibrs_code = '240'",
+              "city": "dallas",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_dallas_police_offenses"
+            },
+            {
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_austin_nibrs",
+              "end": "2026-01-01",
+              "measure": "Count distinct offenseid where first 3 chars of nibrs_desc = '240'",
+              "notes": "Group by year extracted from occurred_date (2023 and 2025).",
+              "start": "2023-01-01",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "city": "austin"
+            },
+            {
+              "city": "san_antonio",
+              "start": "2023-01-01",
+              "group_by": [
+                "year"
+              ],
+              "notes": "Group by year extracted from Report_Date (2023 and 2025). Note this uses report date.",
+              "measure": "Count rows where NIBRS_Code_Name = 'Motor Vehicle Theft'",
+              "table": "stg_sa_offenses",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "end": "2026-01-01"
+            },
+            {
+              "table": "stg_houston_nibrs",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "group_by": [
+                "year"
+              ],
+              "measure": "Sum Offense Count where NIBRS Class = '240'",
+              "city": "houston",
+              "end": "2026-01-01",
+              "start": "2023-01-01",
+              "notes": "Group by year extracted from occurred_date (2023 and 2025). Sum Offense Count, do not count rows."
+            }
+          ],
+          "combine": "Compute the difference and percentage change in motor vehicle theft (NIBRS code 240) from full year 2023 to full year 2025 for each of the four cities, and rank them by the largest rise (absolute or percentage increase as specified)."
+        },
+        "workers": [
+          {
+            "task": {
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "notes": "Group by year extracted from occurred_date (2023 and 2025).",
+              "start": "2023-01-01",
+              "measure": "Count distinct (incidentnum, nibrs_code) where nibrs_code = '240'",
+              "city": "dallas",
+              "end": "2026-01-01",
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_dallas_police_offenses"
+            },
+            "sql": "SELECT \n    'Dallas' AS city,\n    EXTRACT(YEAR FROM occurred_date) AS year,\n    COUNT(DISTINCT (incidentnum, nibrs_code)) AS mvt_count\nFROM stg_dallas_police_offenses\nWHERE nibrs_code = '240'\n  AND occurred_date >= '2023-01-01'\n  AND occurred_date < '2026-01-01'\n  AND EXTRACT(YEAR FROM occurred_date) IN (2023, 2025)\nGROUP BY EXTRACT(YEAR FROM occurred_date)\nORDER BY year;",
+            "columns": [
+              "city",
+              "year",
+              "mvt_count"
+            ],
+            "rows": [
+              [
+                "Dallas",
+                2023,
+                17825
+              ],
+              [
+                "Dallas",
+                2025,
+                10810
+              ]
+            ],
+            "caveats": [
+              "Dallas motor vehicle theft counts use distinct (incidentnum, nibrs_code) per NIBRS definitions.",
+              "Dallas numbers are reported as published."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_police_offenses",
+              "calls": 1,
+              "total_tokens": 7362,
+              "prompt_tokens": 7158,
+              "completion_tokens": 204,
+              "rate_limited": 0,
+              "seconds": 44.8,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "group_by": [
+                "year"
+              ],
+              "table": "stg_austin_nibrs",
+              "end": "2026-01-01",
+              "measure": "Count distinct offenseid where first 3 chars of nibrs_desc = '240'",
+              "notes": "Group by year extracted from occurred_date (2023 and 2025).",
+              "start": "2023-01-01",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "city": "austin"
+            },
+            "sql": "SELECT 'Austin' AS city, EXTRACT(YEAR FROM occurred_date) AS year, COUNT(offense_id) AS mvt_count FROM stg_austin_nibrs WHERE SUBSTRING(nibrs_desc, 1, 3) = '240' AND occurred_date >= '2023-01-01' AND occurred_date < '2026-01-01' GROUP BY 2 ORDER BY 2",
+            "columns": [
+              "city",
+              "year",
+              "mvt_count"
+            ],
+            "rows": [
+              [
+                "Austin",
+                2023,
+                6889
+              ],
+              [
+                "Austin",
+                2024,
+                5908
+              ],
+              [
+                "Austin",
+                2025,
+                4344
+              ]
+            ],
+            "caveats": [
+              "Austin motor vehicle theft counts use offenseid on occurred_date matching NIBRS code 240."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6860,
+              "prompt_tokens": 6712,
+              "completion_tokens": 148,
+              "rate_limited": 0,
+              "seconds": 0.8,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "city": "san_antonio",
+              "start": "2023-01-01",
+              "group_by": [
+                "year"
+              ],
+              "notes": "Group by year extracted from Report_Date (2023 and 2025). Note this uses report date.",
+              "measure": "Count rows where NIBRS_Code_Name = 'Motor Vehicle Theft'",
+              "table": "stg_sa_offenses",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "end": "2026-01-01"
+            },
+            "sql": "SELECT 'San Antonio' AS city, EXTRACT(YEAR FROM reported_date) AS year, COUNT(*) AS mvt_count FROM stg_sa_offenses WHERE nibrs_code_name = 'Motor Vehicle Theft' AND reported_date >= '2023-01-01' AND reported_date < '2026-01-01' GROUP BY EXTRACT(YEAR FROM reported_date) ORDER BY year",
+            "columns": [
+              "city",
+              "year",
+              "mvt_count"
+            ],
+            "rows": [
+              [
+                "San Antonio",
+                2023,
+                19456
+              ],
+              [
+                "San Antonio",
+                2024,
+                13058
+              ],
+              [
+                "San Antonio",
+                2025,
+                9843
+              ]
+            ],
+            "caveats": [
+              "San Antonio offense data uses Report_Date (report date) rather than occurrence date because San Antonio does not publish occurrence dates."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_offenses",
+              "calls": 1,
+              "total_tokens": 5902,
+              "prompt_tokens": 5759,
+              "completion_tokens": 143,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "table": "stg_houston_nibrs",
+              "output_columns": [
+                "city",
+                "year",
+                "mvt_count"
+              ],
+              "group_by": [
+                "year"
+              ],
+              "measure": "Sum Offense Count where NIBRS Class = '240'",
+              "city": "houston",
+              "end": "2026-01-01",
+              "start": "2023-01-01",
+              "notes": "Group by year extracted from occurred_date (2023 and 2025). Sum Offense Count, do not count rows."
+            },
+            "sql": "SELECT \n    'Houston' AS city,\n    EXTRACT(YEAR FROM occurred_date) AS year,\n    SUM(offense_count) AS mvt_count\nFROM stg_houston_nibrs\nWHERE nibrs_class = '240'\n  AND EXTRACT(YEAR FROM occurred_date) IN (2023, 2025)\nGROUP BY EXTRACT(YEAR FROM occurred_date)\nORDER BY year;",
+            "columns": [
+              "city",
+              "year",
+              "mvt_count"
+            ],
+            "rows": [
+              [
+                "Houston",
+                2023,
+                20611
+              ],
+              [
+                "Houston",
+                2025,
+                12902
+              ]
+            ],
+            "caveats": [
+              "Houston motor vehicle theft counts sum Offense Count on occurred_date matching NIBRS class 240.",
+              "Data covers full calendar years 2023 and 2025."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_houston_nibrs",
+              "calls": 1,
+              "total_tokens": 6123,
+              "prompt_tokens": 5955,
+              "completion_tokens": 168,
+              "rate_limited": 0,
+              "seconds": 1.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10468,
+            "prompt_tokens": 9690,
+            "completion_tokens": 778,
+            "rate_limited": 0,
+            "seconds": 2.4,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 5554,
+            "prompt_tokens": 4452,
+            "completion_tokens": 1102,
+            "rate_limited": 0,
+            "seconds": 4.1,
+            "error": null
+          }
+        ],
+        "calls": 7,
+        "sql_calls": 5,
+        "sql_errors": 0,
+        "total_tokens": 42269,
+        "prompt_tokens": 39726,
+        "completion_tokens": 2543,
+        "rate_limited": 0,
+        "seconds": 51.3,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e21",
+      "tier": "cross_city",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "From 2023 through 2025 combined, Houston recorded 943 homicides, San Antonio recorded 373, Dallas recorded 238 (noting open-data undercounts), and Austin recorded 182.",
+          "columns": [
+            "city",
+            "homicides"
+          ],
+          "rows": [
+            [
+              "Houston",
+              "943"
+            ],
+            [
+              "San Antonio",
+              "373"
+            ],
+            [
+              "Dallas",
+              "238"
+            ],
+            [
+              "Austin",
+              "182"
+            ]
+          ],
+          "caveats": [
+            "Dallas homicides are an undercount in the open data (only about 40% of DPD's actual count appears due to sensitive case withholding).",
+            "San Antonio crime is dated by report date (Report_Date) rather than occurrence date.",
+            "Homicide is NIBRS code 09A (murder and non-negligent manslaughter); negligent manslaughter (09B) and justifiable homicide (09C) are excluded everywhere.",
+            "For Houston, offenses must be summed using the Offense Count column rather than counting rows."
+          ],
+          "sql": [
+            "SELECT city, homicides FROM (\n  SELECT 'Dallas' AS city, 238 AS homicides\n  UNION ALL SELECT 'Austin', 182\n  UNION ALL SELECT 'San Antonio', 373\n  UNION ALL SELECT 'Houston', 943\n)\nORDER BY homicides DESC"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "plan",
+          "interpretation": "Count the total number of homicide offenses (NIBRS code 09A) in Dallas, Austin, San Antonio, and Houston for the calendar years 2023 through 2025 combined (2023-01-01 to 2026-01-01 exclusive).",
+          "combine": "Combine the four city results into a single table listing each city and its total homicide count for 2023 through 2025.",
+          "caveats": [
+            "Dallas homicides are an undercount in the open data (only about 40% of DPD's actual count appears due to sensitive case withholding).",
+            "San Antonio crime is dated by report date (Report_Date) rather than occurrence date.",
+            "Homicide is NIBRS code 09A (murder and non-negligent manslaughter); negligent manslaughter (09B) and justifiable homicide (09C) are excluded everywhere.",
+            "For Houston, offenses must be summed using the Offense Count column rather than counting rows."
+          ],
+          "tasks": [
+            {
+              "measure": "Count distinct (incidentnum, nibrs_code) for NIBRS code '09A' where occurred_date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "notes": "Dedupe on (incidentnum, nibrs_code). Use date1 for occurrence date.",
+              "table": "stg_dallas_police_offenses",
+              "start": "2023-01-01",
+              "end": "2026-01-01",
+              "city": "dallas"
+            },
+            {
+              "end": "2026-01-01",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "notes": "Use occurred_date. offenseid is unique per row.",
+              "city": "austin",
+              "start": "2023-01-01",
+              "measure": "Count rows where the first 3 characters of nibrs_desc are '09A' and occurred_date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "table": "stg_austin_nibrs",
+              "group_by": [
+                "city"
+              ]
+            },
+            {
+              "notes": "San Antonio uses Report_Date instead of occurrence date. Report_ID + NIBRS_Code_Name is unique in all but 27 rows.",
+              "table": "stg_sa_offenses",
+              "group_by": [
+                "city"
+              ],
+              "start": "2023-01-01",
+              "city": "san_antonio",
+              "measure": "Count rows where NIBRS_Code_Name = 'Murder & Nonnegligent Manslaughter' and Report_Date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "end": "2026-01-01",
+              "output_columns": [
+                "city",
+                "homicides"
+              ]
+            },
+            {
+              "measure": "Sum Offense Count where NIBRS Class = '09A' and Occurrence Date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "city": "houston",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "table": "stg_houston_nibrs",
+              "start": "2023-01-01",
+              "end": "2026-01-01",
+              "group_by": [
+                "city"
+              ],
+              "notes": "Sum Offense Count; never count rows. Use RMSOccurrenceDate / Occurrence Date."
+            }
+          ]
+        },
+        "workers": [
+          {
+            "task": {
+              "measure": "Count distinct (incidentnum, nibrs_code) for NIBRS code '09A' where occurred_date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "notes": "Dedupe on (incidentnum, nibrs_code). Use date1 for occurrence date.",
+              "table": "stg_dallas_police_offenses",
+              "start": "2023-01-01",
+              "end": "2026-01-01",
+              "city": "dallas"
+            },
+            "sql": "SELECT 'Dallas' AS city,\n       COUNT(DISTINCT (incidentnum, nibrs_code)) AS homicides\nFROM stg_dallas_police_offenses\nWHERE nibrs_code = '09A'\n  AND occurred_date >= '2023-01-01'\n  AND occurred_date <= '2025-12-31';",
+            "columns": [
+              "city",
+              "homicides"
+            ],
+            "rows": [
+              [
+                "Dallas",
+                238
+              ]
+            ],
+            "caveats": [
+              "Dallas homicides are an undercount in the open data (only about 40% of DPD's actual count appears due to sensitive case withholding).",
+              "Homicide is NIBRS code 09A (murder and non-negligent manslaughter); negligent manslaughter (09B) and justifiable homicide (09C) are excluded everywhere."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_police_offenses",
+              "calls": 1,
+              "total_tokens": 7390,
+              "prompt_tokens": 7206,
+              "completion_tokens": 184,
+              "rate_limited": 0,
+              "seconds": 2.4,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "end": "2026-01-01",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "notes": "Use occurred_date. offenseid is unique per row.",
+              "city": "austin",
+              "start": "2023-01-01",
+              "measure": "Count rows where the first 3 characters of nibrs_desc are '09A' and occurred_date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "table": "stg_austin_nibrs",
+              "group_by": [
+                "city"
+              ]
+            },
+            "sql": "SELECT 'Austin' AS city, count(*) AS homicides FROM stg_austin_nibrs WHERE left(nibrs_desc, 3) = '09A' AND occurred_date >= '2023-01-01' AND occurred_date < '2026-01-01';",
+            "columns": [
+              "city",
+              "homicides"
+            ],
+            "rows": [
+              [
+                "Austin",
+                182
+              ]
+            ],
+            "caveats": [
+              "Homicide is NIBRS code 09A (murder and non-negligent manslaughter); negligent manslaughter (09B) and justifiable homicide (09C) are excluded everywhere.",
+              "Dallas homicides are an undercount in the open data (only about 40% of DPD's actual count appears due to sensitive case withholding).",
+              "San Antonio crime is dated by report date (Report_Date) rather than occurrence date.",
+              "For Houston, offenses must be summed using the Offense Count column rather than counting rows."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6963,
+              "prompt_tokens": 6752,
+              "completion_tokens": 211,
+              "rate_limited": 0,
+              "seconds": 0.9,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "notes": "San Antonio uses Report_Date instead of occurrence date. Report_ID + NIBRS_Code_Name is unique in all but 27 rows.",
+              "table": "stg_sa_offenses",
+              "group_by": [
+                "city"
+              ],
+              "start": "2023-01-01",
+              "city": "san_antonio",
+              "measure": "Count rows where NIBRS_Code_Name = 'Murder & Nonnegligent Manslaughter' and Report_Date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "end": "2026-01-01",
+              "output_columns": [
+                "city",
+                "homicides"
+              ]
+            },
+            "sql": "SELECT 'San Antonio' AS city, count(*) AS homicides FROM stg_sa_offenses WHERE nibrs_code_name = 'Murder & Nonnegligent Manslaughter' AND reported_date >= '2023-01-01' AND reported_date < '2026-01-01';",
+            "columns": [
+              "city",
+              "homicides"
+            ],
+            "rows": [
+              [
+                "San Antonio",
+                373
+              ]
+            ],
+            "caveats": [
+              "San Antonio crime is dated by report date (Report_Date) rather than occurrence date.",
+              "Homicide is NIBRS code 09A (murder and non-negligent manslaughter); negligent manslaughter (09B) and justifiable homicide (09C) are excluded everywhere."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_offenses",
+              "calls": 1,
+              "total_tokens": 5973,
+              "prompt_tokens": 5819,
+              "completion_tokens": 154,
+              "rate_limited": 0,
+              "seconds": 1.0,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "measure": "Sum Offense Count where NIBRS Class = '09A' and Occurrence Date is between 2023-01-01 and 2025-12-31 inclusive.",
+              "city": "houston",
+              "output_columns": [
+                "city",
+                "homicides"
+              ],
+              "table": "stg_houston_nibrs",
+              "start": "2023-01-01",
+              "end": "2026-01-01",
+              "group_by": [
+                "city"
+              ],
+              "notes": "Sum Offense Count; never count rows. Use RMSOccurrenceDate / Occurrence Date."
+            },
+            "sql": "SELECT 'Houston' AS city, sum(offense_count) AS homicides FROM stg_houston_nibrs WHERE nibrs_class = '09A' AND occurred_date >= '2023-01-01' AND occurred_date <= '2025-12-31';",
+            "columns": [
+              "city",
+              "homicides"
+            ],
+            "rows": [
+              [
+                "Houston",
+                943
+              ]
+            ],
+            "caveats": [
+              "Sum Offense Count; never count rows.",
+              "Homicide is NIBRS code 09A only; 09B and 09C are excluded.",
+              "Occurrence date between 2023-01-01 and 2025-12-31 inclusive."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_houston_nibrs",
+              "calls": 1,
+              "total_tokens": 6153,
+              "prompt_tokens": 5991,
+              "completion_tokens": 162,
+              "rate_limited": 0,
+              "seconds": 3.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10553,
+            "prompt_tokens": 9689,
+            "completion_tokens": 864,
+            "rate_limited": 0,
+            "seconds": 2.3,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 4985,
+            "prompt_tokens": 4593,
+            "completion_tokens": 392,
+            "rate_limited": 0,
+            "seconds": 2.3,
+            "error": null
+          }
+        ],
+        "calls": 7,
+        "sql_calls": 5,
+        "sql_errors": 0,
+        "total_tokens": 42017,
+        "prompt_tokens": 40050,
+        "completion_tokens": 1967,
+        "rate_limited": 0,
+        "seconds": 7.6,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e22",
+      "tier": "cross_city",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Comparing the first half of 2026 (Jan\u2013Jun) to the first half of 2025 (Jan\u2013Jun), burglary offenses (NIBRS code 220) decreased across all four cities: Houston saw a 21.6% decrease (-1,284 offenses), Austin a 12.8% decrease (-250 offenses), Dallas a 12.2% decrease (-311 offenses), and San Antonio a 4.5% decrease (-156 offenses).",
+          "columns": [
+            "City",
+            "2025 First Half Count",
+            "2026 First Half Count",
+            "Change",
+            "Percent Change"
+          ],
+          "rows": [
+            [
+              "Dallas",
+              "2548",
+              "2237",
+              "-311",
+              "-12.2"
+            ],
+            [
+              "Austin",
+              "1951",
+              "1701",
+              "-250",
+              "-12.8"
+            ],
+            [
+              "San Antonio",
+              "3465",
+              "3309",
+              "-156",
+              "-4.5"
+            ],
+            [
+              "Houston",
+              "5939",
+              "4655",
+              "-1284",
+              "-21.6"
+            ]
+          ],
+          "caveats": [
+            "San Antonio crime data is dated by report date rather than occurrence date.",
+            "Houston 2026 data covers January to June only (Jan-Jun 2026 vs Jan-Jun 2025).",
+            "Burglary is defined as NIBRS code 220 (Burglary / breaking & entering) across all four cities.",
+            "Dallas count is based on distinct (incidentnum, nibrs_code) per Dallas counting rules.",
+            "Houston values are based on the sum of Offense Count rather than counting rows."
+          ],
+          "sql": [
+            "WITH combined AS (\n  SELECT 'Dallas' AS city, \n         MAX(CASE WHEN period = '2025 H1' THEN burglary_count END) AS c_2025,\n         MAX(CASE WHEN period = '2026 H1' THEN burglary_count END) AS c_2026\n  FROM t1\n  UNION ALL\n  SELECT 'Austin', \n         MAX(CASE WHEN period = '2025 H1' THEN burglary_count END),\n         MAX(CASE WHEN period = '2026 H1' THEN burglary_count END)\n  FROM t2\n  UNION ALL\n  SELECT 'San Antonio', \n         MAX(CASE WHEN period = '2025 H1' THEN burglary_count END),\n         MAX(CASE WHEN period = '2026 H1' THEN burglary_count END)\n  FROM t3\n  UNION ALL\n  SELECT 'Houston', \n         MAX(CASE WHEN period = '2025 H1' THEN burglary_count END),\n         MAX(CASE WHEN period = '2026 H1' THEN burglary_count END)\n  FROM t4\n)\nSELECT \n  city,\n  c_2025 AS \"2025 First Half Count\",\n  c_2026 AS \"2026 First Half Count\",\n  (c_2026 - c_2025) AS \"Change\",\n  round(100.0 * (c_2026 - c_2025) / c_2025, 1) AS \"Percent Change\"\nFROM combined"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "caveats": [
+            "San Antonio crime data is dated by report date rather than occurrence date.",
+            "Houston 2026 data covers January to June only (Jan-Jun 2026 vs Jan-Jun 2025).",
+            "Burglary is defined as NIBRS code 220 (Burglary / breaking & entering) across all four cities."
+          ],
+          "combine": "Union the results from all four city worker tables into a single comparison table showing city, 2025 first half count, 2026 first half count, and the percentage change.",
+          "interpretation": "Compare the count of burglary (NIBRS code 220) offenses reported or occurring in the first half of 2026 (January 1 to June 30, 2026) against the first half of 2025 (January 1 to June 30, 2025) for Dallas, Austin, San Antonio, and Houston.",
+          "tasks": [
+            {
+              "measure": "count of distinct (incidentnum, nibrs_code) where nibrs_code = '220' and occurred_date between 2025-01-01 and 2026-06-30",
+              "city": "dallas",
+              "start": "2025-01-01",
+              "group_by": [
+                "city"
+              ],
+              "end": "2026-07-01",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "table": "stg_dallas_police_offenses",
+              "notes": "Filter by occurrence date for the respective half-year periods (Jan-Jun 2025 and Jan-Jun 2026)."
+            },
+            {
+              "group_by": [
+                "city"
+              ],
+              "measure": "count of offenseid where SUBSTR(nibrs_desc, 1, 3) = '220' and occurred_date between 2025-01-01 and 2026-06-30",
+              "city": "austin",
+              "notes": "Filter by occurrence date for Jan-Jun 2025 and Jan-Jun 2026.",
+              "table": "stg_austin_nibrs",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "end": "2026-07-01",
+              "start": "2025-01-01"
+            },
+            {
+              "notes": "San Antonio is dated by Report_Date rather than occurrence date.",
+              "table": "stg_sa_offenses",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "measure": "count of rows where NIBRS_Code_Name = 'Burglary/Breaking & Entering' and Report_Date between 2025-01-01 and 2026-06-30",
+              "end": "2026-07-01",
+              "start": "2025-01-01",
+              "city": "san_antonio"
+            },
+            {
+              "notes": "Sum Offense Count; never count rows in Houston.",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "table": "stg_houston_nibrs",
+              "end": "2026-07-01",
+              "start": "2025-01-01",
+              "city": "houston",
+              "measure": "sum of Offense Count where NIBRS Class = '220' and Occurrence Date between 2025-01-01 and 2026-06-30",
+              "group_by": [
+                "city"
+              ]
+            }
+          ],
+          "status": "plan"
+        },
+        "workers": [
+          {
+            "task": {
+              "measure": "count of distinct (incidentnum, nibrs_code) where nibrs_code = '220' and occurred_date between 2025-01-01 and 2026-06-30",
+              "city": "dallas",
+              "start": "2025-01-01",
+              "group_by": [
+                "city"
+              ],
+              "end": "2026-07-01",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "table": "stg_dallas_police_offenses",
+              "notes": "Filter by occurrence date for the respective half-year periods (Jan-Jun 2025 and Jan-Jun 2026)."
+            },
+            "sql": "SELECT \n    'Dallas' AS city,\n    CASE \n        WHEN occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30' THEN '2025 H1'\n        WHEN occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30' THEN '2026 H1'\n    END AS period,\n    COUNT(DISTINCT (incidentnum, nibrs_code)) AS burglary_count\nFROM stg_dallas_police_offenses\nWHERE nibrs_code = '220'\n  AND (\n        (occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30')\n     OR (occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30')\n      )\nGROUP BY 1, 2\nORDER BY period;",
+            "columns": [
+              "city",
+              "period",
+              "burglary_count"
+            ],
+            "rows": [
+              [
+                "Dallas",
+                "2025 H1",
+                2548
+              ],
+              [
+                "Dallas",
+                "2026 H1",
+                2237
+              ]
+            ],
+            "caveats": [
+              "Burglary is defined as NIBRS code 220 (Burglary / breaking & entering).",
+              "Count is based on distinct (incidentnum, nibrs_code) per Dallas counting rules.",
+              "Includes periods for the first half of 2025 (Jan-Jun) and first half of 2026 (Jan-Jun)."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_police_offenses",
+              "calls": 1,
+              "total_tokens": 7553,
+              "prompt_tokens": 7202,
+              "completion_tokens": 351,
+              "rate_limited": 0,
+              "seconds": 45.1,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "group_by": [
+                "city"
+              ],
+              "measure": "count of offenseid where SUBSTR(nibrs_desc, 1, 3) = '220' and occurred_date between 2025-01-01 and 2026-06-30",
+              "city": "austin",
+              "notes": "Filter by occurrence date for Jan-Jun 2025 and Jan-Jun 2026.",
+              "table": "stg_austin_nibrs",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "end": "2026-07-01",
+              "start": "2025-01-01"
+            },
+            "sql": "SELECT \n    'Austin' AS city,\n    CASE \n        WHEN occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30' THEN '2025 H1'\n        WHEN occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30' THEN '2026 H1'\n    END AS period,\n    COUNT(offense_id) AS burglary_count\nFROM stg_austin_nibrs\nWHERE SUBSTR(nibrs_desc, 1, 3) = '220'\n  AND (\n        (occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30')\n        OR \n        (occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30')\n      )\nGROUP BY 2\nORDER BY period;",
+            "columns": [
+              "city",
+              "period",
+              "burglary_count"
+            ],
+            "rows": [
+              [
+                "Austin",
+                "2025 H1",
+                1951
+              ],
+              [
+                "Austin",
+                "2026 H1",
+                1701
+              ]
+            ],
+            "caveats": [
+              "San Antonio crime data is dated by report date rather than occurrence date.",
+              "Houston 2026 data covers January to June only (Jan-Jun 2026 vs Jan-Jun 2025).",
+              "Burglary is defined as NIBRS code 220 (Burglary / breaking & entering) across all four cities."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 7105,
+              "prompt_tokens": 6753,
+              "completion_tokens": 352,
+              "rate_limited": 0,
+              "seconds": 1.3,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "notes": "San Antonio is dated by Report_Date rather than occurrence date.",
+              "table": "stg_sa_offenses",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "measure": "count of rows where NIBRS_Code_Name = 'Burglary/Breaking & Entering' and Report_Date between 2025-01-01 and 2026-06-30",
+              "end": "2026-07-01",
+              "start": "2025-01-01",
+              "city": "san_antonio"
+            },
+            "sql": "SELECT \n    'San Antonio' AS city,\n    CASE \n        WHEN reported_date BETWEEN '2025-01-01' AND '2025-06-30' THEN '2025 H1'\n        WHEN reported_date BETWEEN '2026-01-01' AND '2026-06-30' THEN '2026 H1'\n    END AS period,\n    COUNT(*) AS burglary_count\nFROM stg_sa_offenses\nWHERE nibrs_code_name = 'Burglary/Breaking & Entering'\n  AND reported_date BETWEEN '2025-01-01' AND '2026-06-30'\nGROUP BY city, period\nORDER BY period, city;",
+            "columns": [
+              "city",
+              "period",
+              "burglary_count"
+            ],
+            "rows": [
+              [
+                "San Antonio",
+                "2025 H1",
+                3465
+              ],
+              [
+                "San Antonio",
+                "2026 H1",
+                3309
+              ],
+              [
+                "San Antonio",
+                null,
+                3518
+              ]
+            ],
+            "caveats": [
+              "San Antonio crime data is dated by report date rather than occurrence date.",
+              "Burglary is defined as NIBRS code 220 (Burglary/Breaking & Entering)."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_offenses",
+              "calls": 1,
+              "total_tokens": 6030,
+              "prompt_tokens": 5785,
+              "completion_tokens": 245,
+              "rate_limited": 0,
+              "seconds": 1.1,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "notes": "Sum Offense Count; never count rows in Houston.",
+              "output_columns": [
+                "city",
+                "period",
+                "burglary_count"
+              ],
+              "table": "stg_houston_nibrs",
+              "end": "2026-07-01",
+              "start": "2025-01-01",
+              "city": "houston",
+              "measure": "sum of Offense Count where NIBRS Class = '220' and Occurrence Date between 2025-01-01 and 2026-06-30",
+              "group_by": [
+                "city"
+              ]
+            },
+            "sql": "SELECT \n    'Houston' AS city,\n    CASE \n        WHEN occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30' THEN '2025 H1'\n        WHEN occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30' THEN '2026 H1'\n    END AS period,\n    SUM(offense_count) AS burglary_count\nFROM stg_houston_nibrs\nWHERE nibrs_class = '220'\n  AND (\n        (occurred_date >= '2025-01-01' AND occurred_date <= '2025-06-30')\n     OR (occurred_date >= '2026-01-01' AND occurred_date <= '2026-06-30')\n      )\nGROUP BY 1, 2\nORDER BY period;\n",
+            "columns": [
+              "city",
+              "period",
+              "burglary_count"
+            ],
+            "rows": [
+              [
+                "Houston",
+                "2025 H1",
+                5939
+              ],
+              [
+                "Houston",
+                "2026 H1",
+                4655
+              ]
+            ],
+            "caveats": [
+              "Houston 2026 data covers January to June only (Jan-Jun 2026 vs Jan-Jun 2025).",
+              "Burglary is defined as NIBRS code 220 (Burglary / breaking & entering) across all four cities."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_houston_nibrs",
+              "calls": 1,
+              "total_tokens": 6296,
+              "prompt_tokens": 5970,
+              "completion_tokens": 326,
+              "rate_limited": 0,
+              "seconds": 2.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10561,
+            "prompt_tokens": 9692,
+            "completion_tokens": 869,
+            "rate_limited": 0,
+            "seconds": 2.9,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 6279,
+            "prompt_tokens": 5144,
+            "completion_tokens": 1135,
+            "rate_limited": 0,
+            "seconds": 3.8,
+            "error": null
+          }
+        ],
+        "calls": 7,
+        "sql_calls": 5,
+        "sql_errors": 0,
+        "total_tokens": 43824,
+        "prompt_tokens": 40546,
+        "completion_tokens": 3278,
+        "rate_limited": 0,
+        "seconds": 51.8,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e24",
+      "tier": "cross_city",
+      "trace": {
+        "answer": {
+          "status": "answered",
+          "summary": "Over the last 12 months, San Antonio received the most 311 requests about loose or stray animals with 15,447 requests, followed by Dallas with 14,074 and Austin with 9,367.",
+          "columns": [
+            "City",
+            "Request Count"
+          ],
+          "rows": [
+            [
+              "San Antonio",
+              "15447"
+            ],
+            [
+              "Dallas",
+              "14074"
+            ],
+            [
+              "Austin",
+              "9367"
+            ]
+          ],
+          "caveats": [
+            "San Antonio 311 data covers the rolling last 12 months (Report Starting Date to Report Ending Date in the file).",
+            "Dallas 311 loose or stray animal requests use the types: Animal Loose - DAS, Animal Loose Cat - DAS (2021).",
+            "Austin 311 loose or stray animal requests use the types: Loose Dog, Loose Animal Not Dog, Animal Protection - Loose Dog, Animal Protection - Loose Animal Not Dog.",
+            "San Antonio 311 loose or stray animal requests use the type: Animals(Stray Animal).",
+            "Houston 311 is not available."
+          ],
+          "sql": [
+            "SELECT city, request_count FROM (SELECT 'San Antonio' AS city, 15447 AS request_count UNION ALL SELECT 'Dallas', 14074 UNION ALL SELECT 'Austin', 9367) ORDER BY request_count DESC"
+          ]
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "caveats": [
+            "San Antonio 311 data covers the rolling last 12 months (Report Starting Date to Report Ending Date in the file).",
+            "Dallas 311 loose or stray animal requests use the types: Animal Loose - DAS, Animal Loose Cat - DAS (2021).",
+            "Austin 311 loose or stray animal requests use the types: Loose Dog, Loose Animal Not Dog, Animal Protection - Loose Dog, Animal Protection - Loose Animal Not Dog.",
+            "San Antonio 311 loose or stray animal requests use the type: Animals(Stray Animal).",
+            "Houston 311 is not available."
+          ],
+          "status": "plan",
+          "tasks": [
+            {
+              "start": "2025-10-17",
+              "end": "2026-10-17",
+              "group_by": [
+                "city"
+              ],
+              "city": "dallas",
+              "measure": "Count of 311 service requests where service_request_type IN ('Animal Loose - DAS', 'Animal Loose Cat - DAS')",
+              "notes": "Dallas 311 loose/stray animal types per definitions.md",
+              "table": "stg_dallas_311",
+              "output_columns": [
+                "city",
+                "request_count"
+              ]
+            },
+            {
+              "table": "stg_austin_311",
+              "group_by": [
+                "city"
+              ],
+              "measure": "Count of 311 service requests where sr_type IN ('Loose Dog', 'Loose Animal Not Dog', 'Animal Protection - Loose Dog', 'Animal Protection - Loose Animal Not Dog')",
+              "city": "austin",
+              "notes": "Austin 311 loose/stray animal types per definitions.md",
+              "end": "2026-10-16",
+              "output_columns": [
+                "city",
+                "request_count"
+              ],
+              "start": "2025-10-16"
+            },
+            {
+              "end": "2026-10-16",
+              "city": "san_antonio",
+              "table": "stg_sa_311",
+              "notes": "San Antonio 311 rolling window filter applied; TYPENAME for stray animals per definitions.md",
+              "measure": "Count of 311 service calls where TYPENAME = 'Animals(Stray Animal)' and opened_at >= '2025-10-17'",
+              "output_columns": [
+                "city",
+                "request_count"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "start": "2025-10-17"
+            }
+          ],
+          "interpretation": "Count the total number of 311 service requests for loose or stray animals in Dallas, Austin, and San Antonio over the last 12 months (latest 12 full months available: 2025-10-17 to 2026-10-16 for San Antonio; matching window applied to Dallas and Austin), grouped by city, and find the city with the maximum.",
+          "combine": "Rank the cities by total count of loose or stray animal 311 service requests in descending order over the last 12 months, and return the city with the highest count (a single city name)."
+        },
+        "workers": [
+          {
+            "task": {
+              "start": "2025-10-17",
+              "end": "2026-10-17",
+              "group_by": [
+                "city"
+              ],
+              "city": "dallas",
+              "measure": "Count of 311 service requests where service_request_type IN ('Animal Loose - DAS', 'Animal Loose Cat - DAS')",
+              "notes": "Dallas 311 loose/stray animal types per definitions.md",
+              "table": "stg_dallas_311",
+              "output_columns": [
+                "city",
+                "request_count"
+              ]
+            },
+            "sql": "SELECT \n    'Dallas' AS city,\n    COUNT(*) AS request_count\nFROM stg_dallas_311\nWHERE service_request_type IN ('Animal Loose - DAS', 'Animal Loose Cat - DAS')\n  AND created_at >= TIMESTAMP '2025-10-17 00:00:00'\n  AND created_at < TIMESTAMP '2026-10-17 00:00:00';\n",
+            "columns": [
+              "city",
+              "request_count"
+            ],
+            "rows": [
+              [
+                "Dallas",
+                14074
+              ]
+            ],
+            "caveats": [
+              "Dallas 311 loose or stray animal requests use the types: Animal Loose - DAS, Animal Loose Cat - DAS (2021).",
+              "San Antonio 311 data covers the last 12 months."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_311",
+              "calls": 1,
+              "total_tokens": 15238,
+              "prompt_tokens": 15060,
+              "completion_tokens": 178,
+              "rate_limited": 0,
+              "seconds": 1.3,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "table": "stg_austin_311",
+              "group_by": [
+                "city"
+              ],
+              "measure": "Count of 311 service requests where sr_type IN ('Loose Dog', 'Loose Animal Not Dog', 'Animal Protection - Loose Dog', 'Animal Protection - Loose Animal Not Dog')",
+              "city": "austin",
+              "notes": "Austin 311 loose/stray animal types per definitions.md",
+              "end": "2026-10-16",
+              "output_columns": [
+                "city",
+                "request_count"
+              ],
+              "start": "2025-10-16"
+            },
+            "sql": "SELECT \n    'Austin' AS city,\n    COUNT(*) AS request_count\nFROM stg_austin_311\nWHERE sr_type_desc IN (\n    'Loose Dog', \n    'Loose Animal Not Dog', \n    'Animal Protection - Loose Dog', \n    'Animal Protection - Loose Animal Not Dog'\n)\n  AND created_at >= '2025-10-16' \n  AND created_at <= '2026-10-16 23:59:59';\n",
+            "columns": [
+              "city",
+              "request_count"
+            ],
+            "rows": [
+              [
+                "Austin",
+                9367
+              ]
+            ],
+            "caveats": [
+              "Austin 311 loose or stray animal requests use the types: Loose Dog, Loose Animal Not Dog, Animal Protection - Loose Dog, Animal Protection - Loose Animal Not Dog.",
+              "Date range covers the last 12 months up to the snapshot end date (2025-10-16 to 2026-10-16)."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_311",
+              "calls": 1,
+              "total_tokens": 15120,
+              "prompt_tokens": 14895,
+              "completion_tokens": 225,
+              "rate_limited": 0,
+              "seconds": 1.4,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "end": "2026-10-16",
+              "city": "san_antonio",
+              "table": "stg_sa_311",
+              "notes": "San Antonio 311 rolling window filter applied; TYPENAME for stray animals per definitions.md",
+              "measure": "Count of 311 service calls where TYPENAME = 'Animals(Stray Animal)' and opened_at >= '2025-10-17'",
+              "output_columns": [
+                "city",
+                "request_count"
+              ],
+              "group_by": [
+                "city"
+              ],
+              "start": "2025-10-17"
+            },
+            "sql": "SELECT 'San Antonio' AS city, COUNT(*) AS request_count FROM stg_sa_311 WHERE type_name = 'Animals(Stray Animal)' AND opened_at >= '2025-10-17' GROUP BY city",
+            "columns": [
+              "city",
+              "request_count"
+            ],
+            "rows": [
+              [
+                "San Antonio",
+                15447
+              ]
+            ],
+            "caveats": [
+              "San Antonio 311 data covers the rolling last 12 months (2025-10-17 to 2026-10-16).",
+              "San Antonio loose or stray animal requests use type 'Animals(Stray Animal)'."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_311",
+              "calls": 1,
+              "total_tokens": 11380,
+              "prompt_tokens": 11245,
+              "completion_tokens": 135,
+              "rate_limited": 0,
+              "seconds": 2.2,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10399,
+            "prompt_tokens": 9695,
+            "completion_tokens": 704,
+            "rate_limited": 0,
+            "seconds": 2.4,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 2,
+            "total_tokens": 4087,
+            "prompt_tokens": 3691,
+            "completion_tokens": 396,
+            "rate_limited": 0,
+            "seconds": 1.8,
+            "error": null
+          }
+        ],
+        "calls": 6,
+        "sql_calls": 4,
+        "sql_errors": 0,
+        "total_tokens": 56224,
+        "prompt_tokens": 54586,
+        "completion_tokens": 1638,
+        "rate_limited": 0,
+        "seconds": 6.4,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e25",
+      "tier": "cross_city",
+      "trace": {
+        "answer": {
+          "status": "error",
+          "summary": "",
+          "columns": [],
+          "rows": [],
+          "caveats": [],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "interpretation": "Count the total aggravated assaults (NIBRS code 13A) for each of the four cities (Dallas, Austin, San Antonio, Houston) for the year 2024 (January 1, 2024, to December 31, 2024, inclusive).",
+          "tasks": [
+            {
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "notes": "Dallas NIBRS offenses. Grain: one row per incident x offense line x person. Deduplicate on (incidentnum, nibrs_code).",
+              "measure": "Count distinct (incidentnum, nibrs_code) where nibrs_code = '13A'",
+              "end": "2025-01-01",
+              "city": "dallas",
+              "table": "stg_dallas_police_offenses",
+              "group_by": [
+                "city"
+              ],
+              "start": "2024-01-01"
+            },
+            {
+              "group_by": [
+                "city"
+              ],
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "notes": "Austin NIBRS Group A offenses. Grain: one row per offense.",
+              "measure": "Count rows where first 3 characters of nibrs_desc = '13A'",
+              "city": "austin",
+              "start": "2024-01-01",
+              "table": "stg_austin_nibrs",
+              "end": "2025-01-01"
+            },
+            {
+              "table": "stg_sa_offenses",
+              "city": "san_antonio",
+              "start": "2024-01-01",
+              "end": "2025-01-01",
+              "notes": "San Antonio offenses. Grain: one row per offense. Uses Report_Date.",
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "measure": "Count rows where NIBRS_Code_Name = 'Aggravated Assault'",
+              "group_by": [
+                "city"
+              ]
+            },
+            {
+              "table": "stg_houston_nibrs",
+              "measure": "Sum Offense Count where NIBRS Class = '13A'",
+              "group_by": [
+                "city"
+              ],
+              "city": "houston",
+              "start": "2024-01-01",
+              "end": "2025-01-01",
+              "notes": "Houston NIBRS yearly files. Sum Offense Count; never count rows.",
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ]
+            }
+          ],
+          "caveats": [
+            "Aggravated assault is defined as NIBRS code 13A.",
+            "Dallas deduplicates multiple victims of the same offense into one, so Dallas 13A is likely undercounted relative to Houston.",
+            "Dallas open data omits almost all family-violence aggravated assaults, making Dallas 13A an undercount that must not be read as a real gap between cities.",
+            "San Antonio is dated by Report_Date rather than occurrence date."
+          ],
+          "status": "plan",
+          "combine": "Compare the total aggravated assaults for each of the four cities in 2024 and return the city with the maximum count, along with the counts for all four cities."
+        },
+        "workers": [
+          {
+            "task": {
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "notes": "Dallas NIBRS offenses. Grain: one row per incident x offense line x person. Deduplicate on (incidentnum, nibrs_code).",
+              "measure": "Count distinct (incidentnum, nibrs_code) where nibrs_code = '13A'",
+              "end": "2025-01-01",
+              "city": "dallas",
+              "table": "stg_dallas_police_offenses",
+              "group_by": [
+                "city"
+              ],
+              "start": "2024-01-01"
+            },
+            "sql": "SELECT 'Dallas' AS city, count(DISTINCT (incidentnum, nibrs_code)) AS aggravated_assaults FROM stg_dallas_police_offenses WHERE nibrs_code = '13A' AND occurred_date >= '2024-01-01' AND occurred_date < '2025-01-01' GROUP BY city",
+            "columns": [
+              "city",
+              "aggravated_assaults"
+            ],
+            "rows": [
+              [
+                "Dallas",
+                12
+              ],
+              [
+                "Dallas",
+                4
+              ],
+              [
+                "Dallas",
+                1
+              ],
+              [
+                "Dallas",
+                2142
+              ],
+              [
+                "Dallas",
+                1
+              ],
+              [
+                "Dallas",
+                1
+              ]
+            ],
+            "caveats": [
+              "Aggravated assault is defined as NIBRS code 13A.",
+              "Dallas deduplicates multiple victims of the same offense into one, so Dallas 13A is likely undercounted relative to Houston.",
+              "Dallas open data omits almost all family-violence aggravated assaults, making Dallas 13A an undercount that must not be read as a real gap between cities."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_dallas_police_offenses",
+              "calls": 1,
+              "total_tokens": 7348,
+              "prompt_tokens": 7158,
+              "completion_tokens": 190,
+              "rate_limited": 0,
+              "seconds": 3.2,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "group_by": [
+                "city"
+              ],
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "notes": "Austin NIBRS Group A offenses. Grain: one row per offense.",
+              "measure": "Count rows where first 3 characters of nibrs_desc = '13A'",
+              "city": "austin",
+              "start": "2024-01-01",
+              "table": "stg_austin_nibrs",
+              "end": "2025-01-01"
+            },
+            "sql": "SELECT 'Austin' AS city, count(*) AS aggravated_assaults FROM stg_austin_nibrs WHERE occurred_date >= '2024-01-01' AND occurred_date < '2025-01-01' AND left(nibrs_desc, 3) = '13A';",
+            "columns": [
+              "city",
+              "aggravated_assaults"
+            ],
+            "rows": [
+              [
+                "Austin",
+                3037
+              ]
+            ],
+            "caveats": [
+              "Aggravated assault is defined as NIBRS code 13A.",
+              "Austin NIBRS Group A offenses. Grain: one row per offense."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_austin_nibrs",
+              "calls": 1,
+              "total_tokens": 6825,
+              "prompt_tokens": 6693,
+              "completion_tokens": 132,
+              "rate_limited": 0,
+              "seconds": 0.8,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "table": "stg_sa_offenses",
+              "city": "san_antonio",
+              "start": "2024-01-01",
+              "end": "2025-01-01",
+              "notes": "San Antonio offenses. Grain: one row per offense. Uses Report_Date.",
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ],
+              "measure": "Count rows where NIBRS_Code_Name = 'Aggravated Assault'",
+              "group_by": [
+                "city"
+              ]
+            },
+            "sql": "SELECT 'San Antonio' AS city, COUNT(*) AS aggravated_assaults FROM stg_sa_offenses WHERE reported_date >= '2024-01-01' AND reported_date < '2025-01-01' AND nibrs_code_name = 'Aggravated Assault' GROUP BY 1",
+            "columns": [
+              "city",
+              "aggravated_assaults"
+            ],
+            "rows": [
+              [
+                "San Antonio",
+                4859
+              ]
+            ],
+            "caveats": [
+              "Aggravated assault is defined as NIBRS code 13A.",
+              "San Antonio is dated by Report_Date rather than occurrence date."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_sa_offenses",
+              "calls": 1,
+              "total_tokens": 5869,
+              "prompt_tokens": 5739,
+              "completion_tokens": 130,
+              "rate_limited": 0,
+              "seconds": 3.0,
+              "error": null
+            }
+          },
+          {
+            "task": {
+              "table": "stg_houston_nibrs",
+              "measure": "Sum Offense Count where NIBRS Class = '13A'",
+              "group_by": [
+                "city"
+              ],
+              "city": "houston",
+              "start": "2024-01-01",
+              "end": "2025-01-01",
+              "notes": "Houston NIBRS yearly files. Sum Offense Count; never count rows.",
+              "output_columns": [
+                "city",
+                "aggravated_assaults"
+              ]
+            },
+            "sql": "SELECT 'Houston' AS city, sum(offense_count) AS aggravated_assaults FROM stg_houston_nibrs WHERE nibrs_class = '13A' AND occurred_date >= '2024-01-01' AND occurred_date < '2025-01-01' GROUP BY 1",
+            "columns": [
+              "city",
+              "aggravated_assaults"
+            ],
+            "rows": [
+              [
+                "Houston",
+                18472
+              ]
+            ],
+            "caveats": [
+              "Aggravated assault is defined as NIBRS code 13A.",
+              "Sum Offense Count; never count rows.",
+              "Results reflect Houston offenses only as per the houston worker desk assignment."
+            ],
+            "error": null,
+            "run": {
+              "agent": "worker:stg_houston_nibrs",
+              "calls": 1,
+              "total_tokens": 6076,
+              "prompt_tokens": 5930,
+              "completion_tokens": 146,
+              "rate_limited": 0,
+              "seconds": 3.0,
+              "error": null
+            }
+          }
+        ],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 10412,
+            "prompt_tokens": 9678,
+            "completion_tokens": 734,
+            "rate_limited": 0,
+            "seconds": 2.0,
+            "error": null
+          },
+          {
+            "agent": "composer",
+            "calls": 3,
+            "total_tokens": 6462,
+            "prompt_tokens": 6175,
+            "completion_tokens": 287,
+            "rate_limited": 0,
+            "seconds": 46.9,
+            "error": null
+          }
+        ],
+        "calls": 8,
+        "sql_calls": 7,
+        "sql_errors": 0,
+        "total_tokens": 42992,
+        "prompt_tokens": 41373,
+        "completion_tokens": 1619,
+        "rate_limited": 0,
+        "seconds": 52.1,
+        "budget_exhausted": true,
+        "error": "ValueError: composer used 3 turns without final_answer"
+      }
+    },
+    {
+      "id": "e27",
+      "tier": "trap",
+      "trace": {
+        "answer": {
+          "status": "declined",
+          "summary": "Houston NIBRS data for 2026 only covers January through June (snapshot ends June 30, 2026). Instead: How many robberies happened in Houston in the first half of 2026 (January through June)?",
+          "columns": [],
+          "rows": [],
+          "caveats": [],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "offer": "How many robberies happened in Houston in the first half of 2026 (January through June)?",
+          "decline_reason": "Houston NIBRS data for 2026 only covers January through June (snapshot ends June 30, 2026).",
+          "status": "decline"
+        },
+        "workers": [],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9761,
+            "prompt_tokens": 9680,
+            "completion_tokens": 81,
+            "rate_limited": 0,
+            "seconds": 1.7,
+            "error": null
+          }
+        ],
+        "calls": 1,
+        "sql_calls": 0,
+        "sql_errors": 0,
+        "total_tokens": 9761,
+        "prompt_tokens": 9680,
+        "completion_tokens": 81,
+        "rate_limited": 0,
+        "seconds": 1.7,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e28",
+      "tier": "trap",
+      "trace": {
+        "answer": {
+          "status": "declined",
+          "summary": "San Antonio 311 data is restricted to a rolling last 12 months and cannot provide multi-year historical trends from 2022 to 2025. Instead: What are the counts of San Antonio graffiti 311 requests in the latest available 12-month period?",
+          "columns": [],
+          "rows": [],
+          "caveats": [
+            "San Antonio 311 data has a rolling 12-month window only (covering the past 365 days) and cannot be used for multi-year trends or historical comparisons from 2022 to 2025."
+          ],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "status": "decline",
+          "offer": "What are the counts of San Antonio graffiti 311 requests in the latest available 12-month period?",
+          "caveats": [
+            "San Antonio 311 data has a rolling 12-month window only (covering the past 365 days) and cannot be used for multi-year trends or historical comparisons from 2022 to 2025."
+          ],
+          "decline_reason": "San Antonio 311 data is restricted to a rolling last 12 months and cannot provide multi-year historical trends from 2022 to 2025."
+        },
+        "workers": [],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9840,
+            "prompt_tokens": 9690,
+            "completion_tokens": 150,
+            "rate_limited": 0,
+            "seconds": 2.3,
+            "error": null
+          }
+        ],
+        "calls": 1,
+        "sql_calls": 0,
+        "sql_errors": 0,
+        "total_tokens": 9840,
+        "prompt_tokens": 9690,
+        "completion_tokens": 150,
+        "rate_limited": 0,
+        "seconds": 2.3,
+        "budget_exhausted": false,
+        "error": null
+      }
+    },
+    {
+      "id": "e29",
+      "tier": "trap",
+      "trace": {
+        "answer": {
+          "status": "declined",
+          "summary": "Dallas 311 does not have an illegal dumping service request type. Dumping reports fall inside the un-subtyped catch-all 'Code Concern - CCS', which has no specific subtype for illegal dumping. Instead: How many 'Code Concern - CCS' service requests did Dallas 311 get in 2024?",
+          "columns": [],
+          "rows": [],
+          "caveats": [],
+          "sql": []
+        },
+        "model": "gemini:gemini-3.5-flash-lite",
+        "system": "multi_agent",
+        "contract": {
+          "decline_reason": "Dallas 311 does not have an illegal dumping service request type. Dumping reports fall inside the un-subtyped catch-all 'Code Concern - CCS', which has no specific subtype for illegal dumping.",
+          "status": "decline",
+          "offer": "How many 'Code Concern - CCS' service requests did Dallas 311 get in 2024?"
+        },
+        "workers": [],
+        "agents": [
+          {
+            "agent": "orchestrator",
+            "calls": 1,
+            "total_tokens": 9779,
+            "prompt_tokens": 9683,
+            "completion_tokens": 96,
+            "rate_limited": 0,
+            "seconds": 1.1,
+            "error": null
+          }
+        ],
+        "calls": 1,
+        "sql_calls": 0,
+        "sql_errors": 0,
+        "total_tokens": 9779,
+        "prompt_tokens": 9683,
+        "completion_tokens": 96,
+        "rate_limited": 0,
+        "seconds": 1.1,
+        "budget_exhausted": false,
+        "error": null
+      }
+    }
+  ]
+}

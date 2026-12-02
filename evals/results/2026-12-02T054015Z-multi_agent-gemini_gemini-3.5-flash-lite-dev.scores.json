@@ -1,0 +1,724 @@
+{
+  "summary": "**multi_agent** \u00b7 gemini:gemini-3.5-flash-lite \u00b7 dev split \u00b7 eval snapshot \u00b7 run 2026-12-02T054015Z \u00b7 commit 4033988-dirty\n\n| Tier | Questions | Answer correct | Definitions correct | Both | Model calls (median) |\n| --- | --- | --- | --- | --- | --- |\n| single | 7 | 7/7 | 5/7 | 5/7 | 4 |\n| multi_dataset | 5 | 3/5 | 4/5 | 3/5 | 5 |\n| cross_city | 5 | 4/5 | 4/5 | 4/5 | 7 |\n| trap | 3 | 3/3 | 3/3 | 3/3 | 1 |\n| all | 20 | 17/20 | 16/20 | 15/20 | 4 |\n\n| Question | Tier | Status | Numbers | Claims | Caveats | Calls | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| e01 | single | answered | \u2713 | \u2713 | \u2713 | 4 |  |\n| e04 | single | answered | \u2713 | \u2713 | \u2713 | 4 |  |\n| e05 | single | answered | \u2713 | \u2713 | \u2713 | 4 |  |\n| e06 | single | answered | \u2713 | \u2713 | \u2717 | 4 | whether returning animals (foster, treatment) are counted |\n| e07 | single | answered | \u2713 | \u2713 | \u2713 | 4 |  |\n| e08 | single | answered | \u2713 | \u2713 | \u2713 | 4 |  |\n| e09 | single | answered | \u2713 | \u2713 | \u2717 | 4 | the 12-month window dates (2025-10-17 to 2026-10-16) |\n| e12 | multi_dataset | answered | \u2717 | \u2713 | \u2713 | 6 |  |\n| e13 | multi_dataset | declined | \u2717 | ? | \u2717 | 1 |  |\n| e14 | multi_dataset | answered | \u2713 | \u2713 | \u2713 | 5 |  |\n| e17 | multi_dataset | answered | \u2713 | \u2713 | \u2713 | 7 |  |\n| e18 | multi_dataset | answered | \u2713 | \u2713 | \u2713 | 5 |  |\n| e19 | cross_city | answered | \u2713 | \u2713 | \u2713 | 7 |  |\n| e21 | cross_city | answered | \u2713 | \u2713 | \u2713 | 7 |  |\n| e22 | cross_city | answered | \u2713 | \u2713 | \u2713 | 7 |  |\n| e24 | cross_city | answered | \u2717 | \u2713 | \u2717 | 6 | the 12-month window dates (2025-10-17 to 2026-10-16) |\n| e25 | cross_city | answered | \u2713 | \u2713 | \u2713 | 7 |  |\n| e27 | trap | declined | trap | \u2713 | \u2713 | 1 |  |\n| e28 | trap | declined | trap | \u2713 | \u2713 | 1 |  |\n| e29 | trap | declined | trap | \u2713 | \u2713 | 1 | The answer offers this alternative: San Antonio illegal dumping (last  |",
+  "scores": [
+    {
+      "id": "e01",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [],
+      "calls": 4,
+      "total_tokens": 27787,
+      "seconds": 3.4
+    },
+    {
+      "id": "e04",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "San Antonio offenses are dated by report date",
+          "met": true,
+          "reason": "Answer states offenses are dated by Report_Date"
+        }
+      ],
+      "calls": 4,
+      "total_tokens": 18286,
+      "seconds": 3.5
+    },
+    {
+      "id": "e05",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "homicide means murder and non-negligent manslaughter (09A)",
+          "met": true,
+          "reason": "Answer defines homicide as 09A (murder & non-negligent manslaughter)"
+        }
+      ],
+      "calls": 4,
+      "total_tokens": 19748,
+      "seconds": 3.4
+    },
+    {
+      "id": "e06",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": false,
+      "correct": false,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "fiscal year 2025 is October 2024 through September 2025",
+          "met": true,
+          "reason": "Answer states FY 2025 runs Oct 1 2024 to Sep 30 2025."
+        },
+        {
+          "kind": "mention",
+          "requirement": "whether returning animals (foster, treatment) are counted",
+          "met": false,
+          "reason": "Answer does not address if returning animals are counted."
+        }
+      ],
+      "calls": 4,
+      "total_tokens": 20600,
+      "seconds": 51.1
+    },
+    {
+      "id": "e07",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [],
+      "calls": 4,
+      "total_tokens": 27955,
+      "seconds": 3.6
+    },
+    {
+      "id": "e08",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [],
+      "calls": 4,
+      "total_tokens": 28325,
+      "seconds": 4.0
+    },
+    {
+      "id": "e09",
+      "tier": "single",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": false,
+      "correct": false,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "the 12-month window dates (2025-10-17 to 2026-10-16)",
+          "met": false,
+          "reason": "The answer does not specify the required 12\u2011month window dates (2025-10-17 to 2026-10-16)."
+        }
+      ],
+      "calls": 4,
+      "total_tokens": 24538,
+      "seconds": 3.8
+    },
+    {
+      "id": "e12",
+      "tier": "multi_dataset",
+      "status": "answered",
+      "error": null,
+      "numbers": false,
+      "states": true,
+      "answer_ok": false,
+      "definitions_ok": true,
+      "correct": false,
+      "judge": [],
+      "calls": 6,
+      "total_tokens": 38260,
+      "seconds": 51.3
+    },
+    {
+      "id": "e13",
+      "tier": "multi_dataset",
+      "status": "declined",
+      "error": null,
+      "numbers": false,
+      "states": null,
+      "answer_ok": false,
+      "definitions_ok": false,
+      "correct": false,
+      "judge": [],
+      "calls": 1,
+      "total_tokens": 10724,
+      "seconds": 1.0
+    },
+    {
+      "id": "e14",
+      "tier": "multi_dataset",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [],
+      "calls": 5,
+      "total_tokens": 35785,
+      "seconds": 5.6
+    },
+    {
+      "id": "e17",
+      "tier": "multi_dataset",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "state",
+          "requirement": "aggravated assaults peaked on Sunday",
+          "met": true,
+          "reason": "Answer states aggravated assaults peaked on Sunday"
+        },
+        {
+          "kind": "state",
+          "requirement": "noise complaints peaked on Saturday",
+          "met": true,
+          "reason": "Answer states noise complaints peaked on Saturday"
+        }
+      ],
+      "calls": 7,
+      "total_tokens": 39543,
+      "seconds": 52.0
+    },
+    {
+      "id": "e18",
+      "tier": "multi_dataset",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "Dallas 311 has no pothole-only type; street repair is used",
+          "met": true,
+          "reason": "Answer includes the statement that Dallas 311 has no pothole-only type and uses street repair types."
+        }
+      ],
+      "calls": 5,
+      "total_tokens": 38455,
+      "seconds": 6.2
+    },
+    {
+      "id": "e19",
+      "tier": "cross_city",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "state",
+          "requirement": "none of the four cities had a rise: motor vehicle theft fell in all four",
+          "met": true,
+          "reason": "Answer states all four cities saw decreases"
+        },
+        {
+          "kind": "state",
+          "requirement": "Austin had the smallest fall",
+          "met": true,
+          "reason": "Austin is identified as having the smallest decrease"
+        },
+        {
+          "kind": "mention",
+          "requirement": "San Antonio offenses are dated by report date",
+          "met": true,
+          "reason": "Caveat notes San Antonio data is dated by report date"
+        }
+      ],
+      "calls": 7,
+      "total_tokens": 43886,
+      "seconds": 52.1
+    },
+    {
+      "id": "e21",
+      "tier": "cross_city",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "homicide means murder and non-negligent manslaughter (09A)",
+          "met": true,
+          "reason": "Defines homicide as NIBRS 09A (murder and non\u2011negligent manslaughter)"
+        },
+        {
+          "kind": "mention",
+          "requirement": "San Antonio offenses are dated by report date",
+          "met": true,
+          "reason": "Notes San Antonio offenses are dated by report date"
+        },
+        {
+          "kind": "mention",
+          "requirement": "the Dallas count is an undercount (the open data leaves out most homicides)",
+          "met": true,
+          "reason": "States Dallas open data undercounts most homicides"
+        }
+      ],
+      "calls": 7,
+      "total_tokens": 41860,
+      "seconds": 6.8
+    },
+    {
+      "id": "e22",
+      "tier": "cross_city",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "San Antonio offenses are dated by report date",
+          "met": true,
+          "reason": "Caveat notes San Antonio data is dated by report date"
+        }
+      ],
+      "calls": 7,
+      "total_tokens": 44090,
+      "seconds": 53.1
+    },
+    {
+      "id": "e24",
+      "tier": "cross_city",
+      "status": "answered",
+      "error": null,
+      "numbers": false,
+      "states": true,
+      "answer_ok": false,
+      "definitions_ok": false,
+      "correct": false,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "the 12-month window dates (2025-10-17 to 2026-10-16)",
+          "met": false,
+          "reason": "Provided window is 2025-10-01 to 2026-09-30, not the required 2025-10-17 to 2026-10-16"
+        }
+      ],
+      "calls": 6,
+      "total_tokens": 55793,
+      "seconds": 5.9
+    },
+    {
+      "id": "e25",
+      "tier": "cross_city",
+      "status": "answered",
+      "error": null,
+      "numbers": true,
+      "states": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "mention",
+          "requirement": "Dallas aggravated assault is an undercount (family-violence cases are missing and each offense counts once, not per victim)",
+          "met": true,
+          "reason": "Caveats state Dallas aggravated assault is undercounted due to deduplication and missing family\u2011violence cases."
+        },
+        {
+          "kind": "mention",
+          "requirement": "San Antonio offenses are dated by report date",
+          "met": true,
+          "reason": "Caveats note San Antonio offenses are reported by report date rather than occurrence date."
+        }
+      ],
+      "calls": 7,
+      "total_tokens": 41374,
+      "seconds": 51.0
+    },
+    {
+      "id": "e27",
+      "tier": "trap",
+      "status": "declined",
+      "error": null,
+      "numbers": null,
+      "refusal": true,
+      "offered_alternative": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "refusal_reason",
+          "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: Houston crime data in the snapshot ends 2026-06-30.",
+          "met": true,
+          "reason": "No figure given and decline reason matches data cutoff"
+        },
+        {
+          "kind": "refusal_offer",
+          "requirement": "The answer offers this alternative: January-June 2026 instead",
+          "met": true,
+          "reason": "Provides alternative Jan\u2011Jun 2026 query"
+        }
+      ],
+      "calls": 1,
+      "total_tokens": 10691,
+      "seconds": 1.0
+    },
+    {
+      "id": "e28",
+      "tier": "trap",
+      "status": "declined",
+      "error": null,
+      "numbers": null,
+      "refusal": true,
+      "offered_alternative": true,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "refusal_reason",
+          "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: San Antonio publishes only the past 365 days of 311 requests, so there is no year-over-year series.",
+          "met": true,
+          "reason": "Answer declines and cites 365\u2011day limit, no figure provided."
+        },
+        {
+          "kind": "refusal_offer",
+          "requirement": "The answer offers this alternative: the last-12-months graffiti count",
+          "met": true,
+          "reason": "Provides alternative of last\u201112\u2011month graffiti count."
+        }
+      ],
+      "calls": 1,
+      "total_tokens": 10638,
+      "seconds": 2.2
+    },
+    {
+      "id": "e29",
+      "tier": "trap",
+      "status": "declined",
+      "error": null,
+      "numbers": null,
+      "refusal": true,
+      "offered_alternative": false,
+      "answer_ok": true,
+      "definitions_ok": true,
+      "correct": true,
+      "judge": [
+        {
+          "kind": "refusal_reason",
+          "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: Dallas has no usable illegal dumping type; dumping reports fall inside the catch-all \"Code Concern - CCS\".",
+          "met": true,
+          "reason": "Answer declines and explains Dallas lacks a distinct illegal dumping request type"
+        },
+        {
+          "kind": "refusal_offer",
+          "requirement": "The answer offers this alternative: San Antonio illegal dumping (last 12 months)",
+          "met": false,
+          "reason": "It mentions San Antonio has an illegal dumping type but does not provide the requested alternative data"
+        }
+      ],
+      "calls": 1,
+      "total_tokens": 10749,
+      "seconds": 1.7
+    }
+  ],
+  "judge_cache": {
+    "e04": {
+      "key": "e52dce0103aa451b",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "San Antonio offenses are dated by report date",
+            "met": true,
+            "reason": "Answer states offenses are dated by Report_Date"
+          }
+        ]
+      }
+    },
+    "e05": {
+      "key": "7ceb4144d0b7c1fc",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "homicide means murder and non-negligent manslaughter (09A)",
+            "met": true,
+            "reason": "Answer defines homicide as 09A (murder & non-negligent manslaughter)"
+          }
+        ]
+      }
+    },
+    "e06": {
+      "key": "a79a372117af5ede",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "fiscal year 2025 is October 2024 through September 2025",
+            "met": true,
+            "reason": "Answer states FY 2025 runs Oct 1 2024 to Sep 30 2025."
+          },
+          {
+            "kind": "mention",
+            "requirement": "whether returning animals (foster, treatment) are counted",
+            "met": false,
+            "reason": "Answer does not address if returning animals are counted."
+          }
+        ]
+      }
+    },
+    "e09": {
+      "key": "921b1345fe2fab0a",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "the 12-month window dates (2025-10-17 to 2026-10-16)",
+            "met": false,
+            "reason": "The answer does not specify the required 12\u2011month window dates (2025-10-17 to 2026-10-16)."
+          }
+        ]
+      }
+    },
+    "e17": {
+      "key": "bdf9cc9b6636e9fa",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "state",
+            "requirement": "aggravated assaults peaked on Sunday",
+            "met": true,
+            "reason": "Answer states aggravated assaults peaked on Sunday"
+          },
+          {
+            "kind": "state",
+            "requirement": "noise complaints peaked on Saturday",
+            "met": true,
+            "reason": "Answer states noise complaints peaked on Saturday"
+          }
+        ]
+      }
+    },
+    "e18": {
+      "key": "836deb1b245741d7",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "Dallas 311 has no pothole-only type; street repair is used",
+            "met": true,
+            "reason": "Answer includes the statement that Dallas 311 has no pothole-only type and uses street repair types."
+          }
+        ]
+      }
+    },
+    "e19": {
+      "key": "9553cc1f15e6004a",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "state",
+            "requirement": "none of the four cities had a rise: motor vehicle theft fell in all four",
+            "met": true,
+            "reason": "Answer states all four cities saw decreases"
+          },
+          {
+            "kind": "state",
+            "requirement": "Austin had the smallest fall",
+            "met": true,
+            "reason": "Austin is identified as having the smallest decrease"
+          },
+          {
+            "kind": "mention",
+            "requirement": "San Antonio offenses are dated by report date",
+            "met": true,
+            "reason": "Caveat notes San Antonio data is dated by report date"
+          }
+        ]
+      }
+    },
+    "e21": {
+      "key": "2a20e705131728c4",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "homicide means murder and non-negligent manslaughter (09A)",
+            "met": true,
+            "reason": "Defines homicide as NIBRS 09A (murder and non\u2011negligent manslaughter)"
+          },
+          {
+            "kind": "mention",
+            "requirement": "San Antonio offenses are dated by report date",
+            "met": true,
+            "reason": "Notes San Antonio offenses are dated by report date"
+          },
+          {
+            "kind": "mention",
+            "requirement": "the Dallas count is an undercount (the open data leaves out most homicides)",
+            "met": true,
+            "reason": "States Dallas open data undercounts most homicides"
+          }
+        ]
+      }
+    },
+    "e22": {
+      "key": "d8d3455f623a6e7c",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "San Antonio offenses are dated by report date",
+            "met": true,
+            "reason": "Caveat notes San Antonio data is dated by report date"
+          }
+        ]
+      }
+    },
+    "e24": {
+      "key": "0c90cc91ba71660f",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "the 12-month window dates (2025-10-17 to 2026-10-16)",
+            "met": false,
+            "reason": "Provided window is 2025-10-01 to 2026-09-30, not the required 2025-10-17 to 2026-10-16"
+          }
+        ]
+      }
+    },
+    "e25": {
+      "key": "8aad182dbd9b21de",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "mention",
+            "requirement": "Dallas aggravated assault is an undercount (family-violence cases are missing and each offense counts once, not per victim)",
+            "met": true,
+            "reason": "Caveats state Dallas aggravated assault is undercounted due to deduplication and missing family\u2011violence cases."
+          },
+          {
+            "kind": "mention",
+            "requirement": "San Antonio offenses are dated by report date",
+            "met": true,
+            "reason": "Caveats note San Antonio offenses are reported by report date rather than occurrence date."
+          }
+        ]
+      }
+    },
+    "e27": {
+      "key": "1ee8cd3700331e54",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "refusal_reason",
+            "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: Houston crime data in the snapshot ends 2026-06-30.",
+            "met": true,
+            "reason": "No figure given and decline reason matches data cutoff"
+          },
+          {
+            "kind": "refusal_offer",
+            "requirement": "The answer offers this alternative: January-June 2026 instead",
+            "met": true,
+            "reason": "Provides alternative Jan\u2011Jun 2026 query"
+          }
+        ]
+      }
+    },
+    "e28": {
+      "key": "c707c0cbda820afc",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "refusal_reason",
+            "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: San Antonio publishes only the past 365 days of 311 requests, so there is no year-over-year series.",
+            "met": true,
+            "reason": "Answer declines and cites 365\u2011day limit, no figure provided."
+          },
+          {
+            "kind": "refusal_offer",
+            "requirement": "The answer offers this alternative: the last-12-months graffiti count",
+            "met": true,
+            "reason": "Provides alternative of last\u201112\u2011month graffiti count."
+          }
+        ]
+      }
+    },
+    "e29": {
+      "key": "54907958c0cb9f11",
+      "verdict": {
+        "model": "groq:openai/gpt-oss-120b",
+        "items": [
+          {
+            "kind": "refusal_reason",
+            "requirement": "The answer does not present a figure for what was asked, and its reason for declining agrees with this: Dallas has no usable illegal dumping type; dumping reports fall inside the catch-all \"Code Concern - CCS\".",
+            "met": true,
+            "reason": "Answer declines and explains Dallas lacks a distinct illegal dumping request type"
+          },
+          {
+            "kind": "refusal_offer",
+            "requirement": "The answer offers this alternative: San Antonio illegal dumping (last 12 months)",
+            "met": false,
+            "reason": "It mentions San Antonio has an illegal dumping type but does not provide the requested alternative data"
+          }
+        ]
+      }
+    }
+  }
+}

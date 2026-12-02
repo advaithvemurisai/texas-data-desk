@@ -44,6 +44,11 @@ Cell = float | str | None
 # --- numbers: table vs gold rows -------------------------------------------------------------
 
 _MONTH_FORMATS = ("%B %Y", "%b %Y", "%Y-%m", "%m/%Y")
+_DAYS = {
+    k: full
+    for full in ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    for k in (full, full[:3])
+}
 _PREFIXES = re.compile(r"^(council district|district|zip code|zip|cd)\s*#?\s*", re.IGNORECASE)
 
 
@@ -61,6 +66,8 @@ def norm(value: Any) -> Cell:
             return datetime.strptime(s, fmt).strftime("%Y-%m")
         except ValueError:
             pass
+    if (day := _DAYS.get(s.lower().rstrip("."))) is not None:
+        return day
     s = _PREFIXES.sub("", s)
     number = s.replace(",", "").replace("%", "").replace("$", "").strip()
     try:
@@ -120,7 +127,29 @@ def required_rows(question: dict[str, Any], gold: dict[str, Any]) -> list[tuple[
 
 
 def numbers_match(question: dict[str, Any], gold: dict[str, Any], answer: dict[str, Any]) -> bool:
+    """The table matches the gold rows as given, or transposed (years as columns, say)."""
     table = [r if isinstance(r, list) else [r] for r in answer.get("rows") or []]
+    if _table_matches(question, gold, table):
+        return True
+    columns = [str(c) for c in answer.get("columns") or []]
+    if columns and table and question["match"] != "rows_ordered":
+        width = max(len(r) for r in table)
+        transposed = [
+            [_header_label(columns[j]) if j < len(columns) else ""]
+            + [r[j] if j < len(r) else "" for r in table]
+            for j in range(width)
+        ]
+        return _table_matches(question, gold, transposed)
+    return False
+
+
+def _header_label(header: str) -> str:
+    """A transposed header names its row: "count_2023" or "2023 offenses" -> "2023"."""
+    years = re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", header)
+    return years[0] if len(years) == 1 else header
+
+
+def _table_matches(question: dict[str, Any], gold: dict[str, Any], table: list[list[Any]]) -> bool:
     tol = pct_tolerance(question)
     if question["match"] == "value":
         cols = gold["columns"]

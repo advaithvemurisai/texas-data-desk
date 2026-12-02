@@ -57,6 +57,7 @@ def test_normalising_labels_and_numbers() -> None:
     assert score.norm("2024-05-01") == "2024-05"
     assert score.norm(" San  Antonio ") == "san antonio"
     assert score.norm("78741") == 78741.0
+    assert score.norm("Sun") == score.norm("Sunday") == "sunday"
 
 
 def test_percent_tolerance_and_fractions() -> None:
@@ -162,3 +163,23 @@ def test_every_trap_splits_into_reason_and_offer() -> None:
     reason, offer = score.split_expected(QUESTIONS["e28"]["expected"])
     assert reason.startswith("San Antonio publishes only the past 365 days")
     assert offer == "the last-12-months graffiti count"
+
+
+def test_transposed_answer_matches() -> None:
+    q = QUESTIONS["e18"]  # gold rows: (2023, 5894, 8289), (2025, 5243, 11136)
+    transposed = {
+        "status": "answered",
+        "columns": ["measure", "2023", "2025", "change"],
+        "rows": [["burglary", "5894", "5243", "-651"], ["street repair", "8289", "11136", "2847"]],
+    }
+    assert score.numbers_match(q, ANSWERS["e18.sql"], transposed)
+
+
+def test_transposed_headers_with_years_match() -> None:
+    q = QUESTIONS["e18"]
+    answer = {
+        "status": "answered",
+        "columns": ["metric", "count_2023", "count_2025", "pct_change"],
+        "rows": [["burglary", "5894", "5243", "-11.0"], ["street repair", "8289", "11136", "34.3"]],
+    }
+    assert score.numbers_match(q, ANSWERS["e18.sql"], answer)

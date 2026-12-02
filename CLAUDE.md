@@ -77,7 +77,8 @@ Update this section as each tool lands. Run everything from the repo root.
 - Evals: questions in `evals/questions/questions.yaml` (split, tier and scoring rule per question), gold SQL in `evals/gold/`. `uv run python evals/runners/gold.py` runs gold SQL on the eval warehouse and writes `evals/gold/answers.json`; `--check` fails if any answer drifted (also a pytest test, skipped when the eval warehouse isn't built).
   - Run: `uv run python evals/runners/run_eval.py [--split dev|test] [--only e01 …] [--model <provider>:<model>]` asks each question through `python -m tdd_api.ask` on the eval warehouse and writes `evals/results/<stamp>-baseline-<model>-<split>.json` after every question; `--resume <file>` continues a run stopped by a used-up quota. Dev only while developing.
   - Score: `uv run python evals/runners/score.py <results.json> [--no-judge]` writes `<results>.scores.json` and prints the tables. Numbers by code; `must_state`, `must_mention` and refusals by the judge (`groq:openai/gpt-oss-120b`, cached per answer).
-- Baseline agent (ablation 1): `uv run tdd-ask "<question>" [--json] [--warehouse <path>] [--model …] [--max-calls 10]`. Module `tdd_api.baseline`; per-city notes + category catalog come from `tdd_api.catalog`. The adapter paces requests to `FREE_LIMITS` in `tdd_api.llm`.
+- Ask a question: `uv run tdd-ask "<question>" [--system baseline|multi_agent] [--json] [--warehouse <path>] [--model …]`. Baseline (ablation 1): `tdd_api.baseline`, 10-call budget. Multi-agent (ablation 2, no verifier yet): `tdd_api.multi_agent`, orchestrator → parallel workers (one per city × table) → composer. Per-city notes + category catalogs come from `tdd_api.catalog`. The adapter paces requests to `FREE_LIMITS` in `tdd_api.llm`, shared across processes.
+- Eval runs per system: `run_eval.py --system multi_agent` (default `baseline`).
 
 Planned, not set up yet:
 
