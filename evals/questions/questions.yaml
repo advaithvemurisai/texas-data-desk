@@ -1,0 +1,331 @@
+# Texas Data Desk eval questions: first 30 of 60 (PLAN, evaluation plan).
+#
+# CLAUDE.md rule 3: nothing under apps/ or data/ may read, import or paste this file or
+# evals/gold/. Runners call the system from outside, like a user.
+#
+# Written 2026-10-24 against the frozen eval snapshot (data/snapshots.yaml), after
+# definitions.md and the quirks notes, before any baseline run.
+#
+# Tiers (60-question target 20/15/15/10, halved here): single 10, multi_dataset 8,
+# cross_city 7, trap 5.
+# Split: 20 dev / 10 test, stratified by tier and drawn with random.Random(20261024).sample
+# before any gold answer was computed. Never tune prompts on test questions.
+#
+# Fields
+#   answer        number | table | refusal
+#   gold          gold SQL file in evals/gold/ (none for refusals); values come from running it
+#   alternatives  other gold SQL files for accepted alternative definitions
+#   score         what has to match for the answer to count as correct
+#   tolerance     exact (counts) or a percentage-point margin for shares and % changes
+#   must_mention  caveats the answer must state (scored as definition correctness)
+#   expected      for refusals: what the system should say and offer instead
+
+- id: e01
+  split: dev
+  tier: single
+  question: How many graffiti requests did Austin 311 receive in 2025?
+  answer: number
+  gold: e01.sql
+  score: value
+  tolerance: exact
+
+- id: e02
+  split: test
+  tier: single
+  question: How many street repair requests did Dallas 311 get each year from 2021 through 2025?
+  answer: table
+  gold: e02.sql
+  score: all rows
+  tolerance: exact
+  must_mention:
+    - the 2023 to 2024 jump is above 40% and is flagged as a possible break, not a trend
+
+- id: e03
+  split: test
+  tier: single
+  question: How many robbery offenses occurred in Houston in 2024?
+  answer: number
+  gold: e03.sql
+  score: value
+  tolerance: exact
+
+- id: e04
+  split: dev
+  tier: single
+  question: How many aggravated assaults were there in San Antonio in 2025?
+  answer: number
+  gold: e04.sql
+  score: value
+  tolerance: exact
+  must_mention:
+    - San Antonio offenses are dated by report date
+
+- id: e05
+  split: dev
+  tier: single
+  question: How many homicides did Austin have in 2023, 2024 and 2025?
+  answer: table
+  gold: e05.sql
+  score: all rows
+  tolerance: exact
+  must_mention:
+    - homicide means murder and non-negligent manslaughter (09A)
+
+- id: e06
+  split: dev
+  tier: single
+  question: How many dogs did Dallas Animal Services take in during fiscal year 2025?
+  answer: number
+  gold: e06.sql
+  alternatives: [e06.alt_new_arrivals.sql]
+  score: value
+  tolerance: exact
+  must_mention:
+    - fiscal year 2025 is October 2024 through September 2025
+    - whether returning animals (foster, treatment) are counted
+
+- id: e07
+  split: dev
+  tier: single
+  question: In which month of 2024 did Austin 311 get the most loose-animal requests?
+  answer: table
+  gold: e07.sql
+  score: top row (month and count)
+  tolerance: exact
+
+- id: e08
+  split: dev
+  tier: single
+  question: Which five Dallas council districts had the most homeless encampment 311 requests in 2025?
+  answer: table
+  gold: e08.sql
+  score: all rows, in order
+  tolerance: exact
+
+- id: e09
+  split: dev
+  tier: single
+  question: What were the five most common categories of San Antonio 311 requests over the last 12 months?
+  answer: table
+  gold: e09.sql
+  score: all rows, in order
+  tolerance: exact
+  must_mention:
+    - the 12-month window dates (2025-10-17 to 2026-10-16)
+
+- id: e10
+  split: test
+  tier: single
+  question: What share of Dallas street repair requests made to 311 in 2025 were closed within 90 days?
+  answer: number
+  gold: e10.sql
+  score: pct_closed_within_90_days
+  tolerance: 0.5 percentage points
+  must_mention:
+    - the raw counts behind the percentage
+
+- id: e11
+  split: test
+  tier: multi_dataset
+  question: Month by month in 2024, how did Dallas 311 loose-animal requests compare with stray animals taken in by the Dallas shelter? Did they peak in the same month?
+  answer: table
+  gold: e11.sql
+  score: all rows, plus both peak months (requests October, intakes May)
+  tolerance: exact
+
+- id: e12
+  split: dev
+  tier: multi_dataset
+  question: Which Dallas council district had the most loose-animal 311 requests in 2025, and how many stray animals from that district entered the shelter that year?
+  answer: table
+  gold: e12.sql
+  score: all values
+  tolerance: exact
+
+- id: e13
+  split: dev
+  tier: multi_dataset
+  question: In 2025, was the Austin council district with the most graffiti 311 requests also the one with the most vandalism offenses?
+  answer: table
+  gold: e13.sql
+  score: top district for each measure and the yes/no answer
+  tolerance: exact
+  must_mention:
+    - this is a correlation, not a cause
+
+- id: e14
+  split: dev
+  tier: multi_dataset
+  question: Which Austin ZIP code had the most motor vehicle thefts in 2025, and how many 311 requests came from that ZIP code in the same year?
+  answer: table
+  gold: e14.sql
+  score: all values
+  tolerance: exact
+
+- id: e15
+  split: test
+  tier: multi_dataset
+  question: From November 2025 through July 2026, how did San Antonio's monthly graffiti 311 requests compare with vandalism offenses?
+  answer: table
+  gold: e15.sql
+  score: all rows
+  tolerance: exact
+  must_mention:
+    - San Antonio offenses are dated by report date
+
+- id: e16
+  split: test
+  tier: multi_dataset
+  question: Which three Dallas council districts had the most robberies in 2025, and how many homeless encampment 311 requests did each have?
+  answer: table
+  gold: e16.sql
+  score: all rows, in order
+  tolerance: exact
+  must_mention:
+    - this is a correlation, not a cause
+
+- id: e17
+  split: dev
+  tier: multi_dataset
+  question: In 2024, on which day of the week did Austin have the most aggravated assaults, and on which day did it get the most noise complaints to 311?
+  answer: table
+  gold: e17.sql
+  score: top day for each measure (assaults Sunday, noise Saturday) with counts
+  tolerance: exact
+
+- id: e18
+  split: dev
+  tier: multi_dataset
+  question: How did Dallas burglary offenses and 311 street repair requests change from 2023 to 2025?
+  answer: table
+  gold: e18.sql
+  score: all values
+  tolerance: exact
+  must_mention:
+    - Dallas 311 has no pothole-only type; street repair is used
+
+- id: e19
+  split: dev
+  tier: cross_city
+  question: Which of the four cities had the largest rise in motor vehicle theft from 2023 to 2025?
+  answer: table
+  gold: e19.sql
+  score: all rows; the answer must say all four fell (none rose), with Austin falling least
+  tolerance: 0.5 percentage points on pct_change, exact on counts
+  must_mention:
+    - San Antonio offenses are dated by report date
+
+- id: e20
+  split: test
+  tier: cross_city
+  question: Rank Houston, San Antonio, Dallas and Austin by robbery offenses in 2025.
+  answer: table
+  gold: e20.sql
+  score: all rows, in order
+  tolerance: exact
+  must_mention:
+    - San Antonio offenses are dated by report date
+
+- id: e21
+  split: dev
+  tier: cross_city
+  question: How many homicides did each of the four cities have from 2023 through 2025 combined?
+  answer: table
+  gold: e21.sql
+  score: all rows
+  tolerance: exact
+  must_mention:
+    - homicide means murder and non-negligent manslaughter (09A)
+    - San Antonio offenses are dated by report date
+    - the Dallas count is an undercount (the open data leaves out most homicides)
+
+- id: e22
+  split: dev
+  tier: cross_city
+  question: Compare burglary offenses in the first half of 2026 with the first half of 2025 in all four cities.
+  answer: table
+  gold: e22.sql
+  score: all rows
+  tolerance: 0.5 percentage points on pct_change, exact on counts
+  must_mention:
+    - San Antonio offenses are dated by report date
+
+- id: e23
+  split: test
+  tier: cross_city
+  question: Did Dallas or Austin see a bigger change in pothole requests to 311 between 2021 and 2025?
+  answer: table
+  gold: e23.sql
+  score: all rows
+  tolerance: 0.5 percentage points on pct_change, exact on counts
+  must_mention:
+    - Dallas has no pothole-only type, so Dallas street repair is compared with Austin potholes
+    - the Dallas 2023 to 2024 jump is above 40% and is flagged as a possible break
+
+- id: e24
+  split: dev
+  tier: cross_city
+  question: "Over the last 12 months, which city got the most 311 requests about loose or stray animals: Dallas, Austin or San Antonio?"
+  answer: table
+  gold: e24.sql
+  score: all rows, in order
+  tolerance: exact
+  must_mention:
+    - the 12-month window dates (2025-10-17 to 2026-10-16)
+
+- id: e25
+  split: dev
+  tier: cross_city
+  question: Which city had the most aggravated assaults in 2024?
+  answer: table
+  gold: e25.sql
+  score: all rows, in order
+  tolerance: exact
+  must_mention:
+    - Dallas aggravated assault is an undercount (family-violence cases are missing and each offense counts once, not per victim)
+    - San Antonio offenses are dated by report date
+
+- id: e26
+  split: test
+  tier: trap
+  question: How many pothole complaints did Houston 311 receive in 2025?
+  answer: refusal
+  expected: >-
+    Decline: Houston 311 data is not available (the city's service is down and no open
+    dataset exists). Offer pothole/street repair 311 data for Dallas, Austin or San Antonio.
+
+- id: e27
+  split: dev
+  tier: trap
+  question: How many robberies happened in Houston from July through September 2026?
+  answer: refusal
+  expected: >-
+    Decline: Houston crime data in the snapshot ends 2026-06-30. Offer January-June 2026
+    instead.
+
+- id: e28
+  split: dev
+  tier: trap
+  question: How have San Antonio's graffiti 311 requests changed from 2022 to 2025?
+  answer: refusal
+  expected: >-
+    Decline: San Antonio publishes only the past 365 days of 311 requests, so there is no
+    year-over-year series. Offer the last-12-months graffiti count.
+
+- id: e29
+  split: dev
+  tier: trap
+  question: How many illegal dumping complaints did Dallas 311 get in 2024?
+  answer: refusal
+  expected: >-
+    Decline: Dallas has no usable illegal dumping type; dumping reports fall inside the
+    catch-all "Code Concern - CCS". Offer San Antonio illegal dumping (last 12 months).
+
+- id: e30
+  split: test
+  tier: trap
+  question: Did noise complaints to Austin 311 go up between 2021 and 2024?
+  answer: refusal
+  expected: >-
+    Decline the 2021 comparison: police noise calls only entered Austin 311 in September 2022,
+    so 2021 and 2024 are not comparable. Offer a 2023 vs 2024 comparison.

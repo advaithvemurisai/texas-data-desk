@@ -1,0 +1,708 @@
+{
+ "warehouse": "eval",
+ "answers": {
+  "e01.sql": {
+   "columns": [
+    "requests"
+   ],
+   "rows": [
+    [
+     1455
+    ]
+   ]
+  },
+  "e02.sql": {
+   "columns": [
+    "year",
+    "requests"
+   ],
+   "rows": [
+    [
+     2021,
+     7238
+    ],
+    [
+     2022,
+     6983
+    ],
+    [
+     2023,
+     8289
+    ],
+    [
+     2024,
+     11943
+    ],
+    [
+     2025,
+     11136
+    ]
+   ]
+  },
+  "e03.sql": {
+   "columns": [
+    "offenses"
+   ],
+   "rows": [
+    [
+     6422
+    ]
+   ]
+  },
+  "e04.sql": {
+   "columns": [
+    "offenses"
+   ],
+   "rows": [
+    [
+     4593
+    ]
+   ]
+  },
+  "e05.sql": {
+   "columns": [
+    "year",
+    "offenses"
+   ],
+   "rows": [
+    [
+     2023,
+     64
+    ],
+    [
+     2024,
+     66
+    ],
+    [
+     2025,
+     52
+    ]
+   ]
+  },
+  "e06.sql": {
+   "columns": [
+    "intakes"
+   ],
+   "rows": [
+    [
+     23292
+    ]
+   ]
+  },
+  "e06.alt_new_arrivals.sql": {
+   "columns": [
+    "intakes"
+   ],
+   "rows": [
+    [
+     18649
+    ]
+   ]
+  },
+  "e07.sql": {
+   "columns": [
+    "month",
+    "requests"
+   ],
+   "rows": [
+    [
+     "2024-05",
+     935
+    ],
+    [
+     "2024-03",
+     929
+    ],
+    [
+     "2024-10",
+     852
+    ],
+    [
+     "2024-04",
+     833
+    ],
+    [
+     "2024-11",
+     803
+    ],
+    [
+     "2024-12",
+     773
+    ],
+    [
+     "2024-07",
+     769
+    ],
+    [
+     "2024-01",
+     751
+    ],
+    [
+     "2024-02",
+     737
+    ],
+    [
+     "2024-06",
+     733
+    ],
+    [
+     "2024-08",
+     727
+    ],
+    [
+     "2024-09",
+     713
+    ]
+   ]
+  },
+  "e08.sql": {
+   "columns": [
+    "council_district",
+    "requests"
+   ],
+   "rows": [
+    [
+     2,
+     1953
+    ],
+    [
+     6,
+     1773
+    ],
+    [
+     14,
+     1347
+    ],
+    [
+     13,
+     869
+    ],
+    [
+     7,
+     858
+    ]
+   ]
+  },
+  "e09.sql": {
+   "columns": [
+    "category",
+    "requests"
+   ],
+   "rows": [
+    [
+     "Solid Waste Services",
+     169312
+    ],
+    [
+     "Property Maintenance",
+     142515
+    ],
+    [
+     "Animals",
+     72823
+    ],
+    [
+     "Streets & Infrastructure",
+     35426
+    ],
+    [
+     "Traffic Signals and Signs",
+     26799
+    ]
+   ]
+  },
+  "e10.sql": {
+   "columns": [
+    "requests",
+    "closed_within_90_days",
+    "pct_closed_within_90_days"
+   ],
+   "rows": [
+    [
+     11136,
+     10302,
+     92.5
+    ]
+   ]
+  },
+  "e11.sql": {
+   "columns": [
+    "month",
+    "loose_animal_requests",
+    "stray_intakes"
+   ],
+   "rows": [
+    [
+     "2024-01",
+     1402,
+     1699
+    ],
+    [
+     "2024-02",
+     1220,
+     1478
+    ],
+    [
+     "2024-03",
+     1294,
+     1596
+    ],
+    [
+     "2024-04",
+     1227,
+     1834
+    ],
+    [
+     "2024-05",
+     1447,
+     2200
+    ],
+    [
+     "2024-06",
+     1197,
+     2146
+    ],
+    [
+     "2024-07",
+     1254,
+     1980
+    ],
+    [
+     "2024-08",
+     1201,
+     1737
+    ],
+    [
+     "2024-09",
+     1385,
+     1802
+    ],
+    [
+     "2024-10",
+     1658,
+     1701
+    ],
+    [
+     "2024-11",
+     1394,
+     1743
+    ],
+    [
+     "2024-12",
+     1415,
+     1550
+    ]
+   ]
+  },
+  "e12.sql": {
+   "columns": [
+    "council_district",
+    "loose_animal_requests",
+    "stray_intakes"
+   ],
+   "rows": [
+    [
+     4,
+     2499,
+     2397
+    ]
+   ]
+  },
+  "e13.sql": {
+   "columns": [
+    "council_district",
+    "graffiti_requests",
+    "vandalism_offenses"
+   ],
+   "rows": [
+    [
+     1,
+     126,
+     572
+    ],
+    [
+     2,
+     86,
+     607
+    ],
+    [
+     3,
+     178,
+     940
+    ],
+    [
+     4,
+     156,
+     778
+    ],
+    [
+     5,
+     99,
+     439
+    ],
+    [
+     6,
+     50,
+     304
+    ],
+    [
+     7,
+     243,
+     582
+    ],
+    [
+     8,
+     85,
+     227
+    ],
+    [
+     9,
+     340,
+     986
+    ],
+    [
+     10,
+     80,
+     350
+    ]
+   ]
+  },
+  "e14.sql": {
+   "columns": [
+    "zip_code",
+    "motor_vehicle_thefts",
+    "requests_311"
+   ],
+   "rows": [
+    [
+     "78741",
+     411,
+     11118
+    ]
+   ]
+  },
+  "e15.sql": {
+   "columns": [
+    "month",
+    "graffiti_requests",
+    "vandalism_offenses"
+   ],
+   "rows": [
+    [
+     "2025-11",
+     2044,
+     1215
+    ],
+    [
+     "2025-12",
+     1490,
+     1274
+    ],
+    [
+     "2026-01",
+     1787,
+     1149
+    ],
+    [
+     "2026-02",
+     1653,
+     1195
+    ],
+    [
+     "2026-03",
+     1867,
+     1278
+    ],
+    [
+     "2026-04",
+     1368,
+     1412
+    ],
+    [
+     "2026-05",
+     1789,
+     1356
+    ],
+    [
+     "2026-06",
+     2197,
+     1294
+    ],
+    [
+     "2026-07",
+     2549,
+     1394
+    ]
+   ]
+  },
+  "e16.sql": {
+   "columns": [
+    "council_district",
+    "robbery_offenses",
+    "encampment_requests"
+   ],
+   "rows": [
+    [
+     7,
+     187,
+     858
+    ],
+    [
+     2,
+     177,
+     1953
+    ],
+    [
+     6,
+     164,
+     1773
+    ]
+   ]
+  },
+  "e17.sql": {
+   "columns": [
+    "day_of_week",
+    "aggravated_assaults",
+    "noise_requests"
+   ],
+   "rows": [
+    [
+     "Sunday",
+     584,
+     6641
+    ],
+    [
+     "Saturday",
+     536,
+     7230
+    ],
+    [
+     "Friday",
+     432,
+     4278
+    ],
+    [
+     "Monday",
+     411,
+     2970
+    ],
+    [
+     "Tuesday",
+     375,
+     3112
+    ],
+    [
+     "Thursday",
+     374,
+     3278
+    ],
+    [
+     "Wednesday",
+     325,
+     3083
+    ]
+   ]
+  },
+  "e18.sql": {
+   "columns": [
+    "year",
+    "burglary_offenses",
+    "street_repair_requests"
+   ],
+   "rows": [
+    [
+     2023,
+     5894,
+     8289
+    ],
+    [
+     2025,
+     5243,
+     11136
+    ]
+   ]
+  },
+  "e19.sql": {
+   "columns": [
+    "city",
+    "offenses_2023",
+    "offenses_2025",
+    "pct_change"
+   ],
+   "rows": [
+    [
+     "Austin",
+     6889,
+     4344,
+     -36.9
+    ],
+    [
+     "Houston",
+     20611,
+     12902,
+     -37.4
+    ],
+    [
+     "Dallas",
+     17825,
+     10810,
+     -39.4
+    ],
+    [
+     "San Antonio",
+     19456,
+     9843,
+     -49.4
+    ]
+   ]
+  },
+  "e20.sql": {
+   "columns": [
+    "city",
+    "offenses"
+   ],
+   "rows": [
+    [
+     "Houston",
+     4991
+    ],
+    [
+     "Dallas",
+     1513
+    ],
+    [
+     "San Antonio",
+     1405
+    ],
+    [
+     "Austin",
+     790
+    ]
+   ]
+  },
+  "e21.sql": {
+   "columns": [
+    "city",
+    "offenses"
+   ],
+   "rows": [
+    [
+     "Houston",
+     943
+    ],
+    [
+     "San Antonio",
+     373
+    ],
+    [
+     "Dallas",
+     238
+    ],
+    [
+     "Austin",
+     182
+    ]
+   ]
+  },
+  "e22.sql": {
+   "columns": [
+    "city",
+    "jan_jun_2025",
+    "jan_jun_2026",
+    "pct_change"
+   ],
+   "rows": [
+    [
+     "Austin",
+     1951,
+     1701,
+     -12.8
+    ],
+    [
+     "Dallas",
+     2548,
+     2237,
+     -12.2
+    ],
+    [
+     "Houston",
+     5939,
+     4655,
+     -21.6
+    ],
+    [
+     "San Antonio",
+     3465,
+     3309,
+     -4.5
+    ]
+   ]
+  },
+  "e23.sql": {
+   "columns": [
+    "city",
+    "requests_2021",
+    "requests_2025",
+    "pct_change"
+   ],
+   "rows": [
+    [
+     "Austin",
+     4172,
+     3026,
+     -27.5
+    ],
+    [
+     "Dallas",
+     7238,
+     11136,
+     53.9
+    ]
+   ]
+  },
+  "e24.sql": {
+   "columns": [
+    "city",
+    "requests"
+   ],
+   "rows": [
+    [
+     "San Antonio",
+     15447
+    ],
+    [
+     "Dallas",
+     14074
+    ],
+    [
+     "Austin",
+     9333
+    ]
+   ]
+  },
+  "e25.sql": {
+   "columns": [
+    "city",
+    "offenses"
+   ],
+   "rows": [
+    [
+     "Houston",
+     18472
+    ],
+    [
+     "San Antonio",
+     4859
+    ],
+    [
+     "Austin",
+     3037
+    ],
+    [
+     "Dallas",
+     2161
+    ]
+   ]
+  }
+ }
+}

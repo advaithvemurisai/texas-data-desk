@@ -74,6 +74,8 @@ Update this section as each tool lands. Run everything from the repo root.
 - Deploy API (Vercel project `texas-data-desk-api`, run from `apps/api`, needs `vercel login`): `apps/api/scripts/stage_warehouse.sh` (exports the LIVE warehouse to `apps/api/data/warehouse/*.parquet`; never eval), then `cd apps/api && vercel deploy --prod`. Check: `curl https://texas-data-desk-api.vercel.app/api/health`. `apps/api/.vercelignore` replaces `.gitignore` for uploads; keep `.env*` in it. Agent SQL is one SELECT only (`tdd_api.warehouse.check_select_only`).
 - Week-1 model test: `uv run tdd-model-check run [<provider>:<model>…] [--only q01 …]` (live warehouse; one results JSON per model in `docs/model_check/`), `uv run tdd-model-check summary <files…>`. Its 10 questions are throwaway and must not be reused in the eval set.
 
+- Evals: questions in `evals/questions/questions.yaml` (split and tier per question), gold SQL in `evals/gold/`. `uv run python evals/runners/gold.py` runs gold SQL on the eval warehouse and writes `evals/gold/answers.json`; `--check` fails if any answer drifted (also a pytest test, skipped when the eval warehouse isn't built).
+
 Planned, not set up yet:
 
 - Frontend (`apps/web`): `pnpm install`, `pnpm dev`, `pnpm lint`, `pnpm test` (Vitest), `pnpm exec playwright test`
